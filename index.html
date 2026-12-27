@@ -88,7 +88,7 @@ input[type=text],input[type=search],select,textarea{width:100%;font-size:16px;mi
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{#lado,#baixo,.corta{display:none}#corpo{margin:0}}
 
-.papel .row>h2{flex:1 1 0;min-width:0;overflow-wrap:anywhere}.papel .row>.pg{flex:none}.papel{overflow-wrap:anywhere;min-width:0}.papel .row>*{min-width:0}a.out{display:inline-block;text-decoration:none}</style>
+.papel .row>h2{flex:1 1 0;min-width:0;overflow-wrap:anywhere}.papel .row>.pg{flex:none}.papel{overflow-wrap:anywhere;min-width:0}.papel .row>*{min-width:0}a.out{display:inline-block;text-decoration:none}.btn.grande{width:100%;min-height:64px;font-size:20px}</style>
 </head>
 <body>
 <a class="pula" href="#app">Ir para o conteúdo</a>
@@ -335,6 +335,7 @@ function limpa(s) {
   const gu = obj(s.guia); if (data(gu.k) && Number.isInteger(gu.i) && gu.i >= 0 && Number.isFinite(gu.fim)) n.guia = { k: gu.k, m: +gu.m, i: gu.i, fim: gu.fim };
   n.est = ok(s.est, data, x => Number.isFinite(x) && x >= 0);
   const cr = obj(s.crono); if (data(cr.k) && Number.isFinite(cr.acc) && Array.isArray(cr.q0)) n.crono = { k: cr.k, m: +cr.m, acc: cr.acc, ini: +cr.ini || 0, marca: +cr.marca || 0, p: obj(cr.p), feitos: +cr.feitos || 0, fim: cr.fim ? 1 : 0, somado: +cr.somado || 0, q0: cr.q0 };
+  n.foco = ['I', 'C'].includes(s.foco) ? s.foco : ''; n.ini = s.ini ? 1 : 0; n.min = +s.min || 0; n.bk = data(s.bk) ? s.bk : '';
   const r = s.run; if (r && Array.isArray(r.ids) && r.ids.length && r.ids.every(existe) && Array.isArray(r.a) && r.a.length === r.ids.length && r.i >= 0 && r.i < r.ids.length) n.run = { m: r.m === 'simulado' ? 'simulado' : 'treino', c: r.c === 1 ? 1 : 0, ids: r.ids, i: r.i, a: r.a.map(x => [0, 1, 2, 3, 4].includes(x) ? x : null), mk: obj(r.mk), sal: String(r.sal), ini: +r.ini || Date.now(), fim: +r.fim || 0 };
   return n;
 }
@@ -356,7 +357,7 @@ const sequencia = () => { let n = 0; for (let i = S.d[dia()] ? 0 : -1; S.d[dia(i
 /* ---------- ícones (desenho próprio) ---------- */
 const IC = { hoje: 'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4', caderno: 'M6 3h13v18H6zM3 7h5M3 12h5M3 17h5M11 8h5M11 12h5', inicio: 'M3 11 12 4l9 7v9h-6v-6H9v6H3z', materias: 'M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z', questoes: 'M5 4h14v16H5zM8.500 9h7M8.500 13h7M8.500 17h4', simulado: 'M12 8v5l3 2M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16M9 2h6', revisao: 'M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5', cartoes: 'M7 7h13v11H7zM4 15V4h12', plano: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', desempenho: 'M4 20h16M7 16v-5M12 16V6M17 16v-8', edital: 'M6 3h9l4 4v14H6zM9 12l2 2 4-4', cargo: 'M4 9 12 4l8 5M5 20h14M7 10v7M12 10v7M17 10v7', datas: 'M12 3a5 5 0 0 1 5 5c0 5 2 6 2 6H5s2-1 2-6a5 5 0 0 1 5-5M10 18a2 2 0 0 0 4 0', ajustes: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4', mais: 'M5 12h.01M12 12h.01M19 12h.01', ok: 'M5 12l5 5 9-10', corta: 'M6 6l14 12M6 18 20 6M6 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4M6 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4', fav: 'M6 4h12v17l-6-4-6 4z' };
 const ic = (n, x = '') => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true" ${n === 'mais' ? 'style="stroke-width:4"' : x}><path d="${IC[n]}"/></svg>`;
-const LOGO = '<svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#C2410C"/><path d="M256 104 104 190v30h304v-30z" fill="#FFF9F4"/><path d="M136 244h40v116h-40zm100 0h40v116h-40zm100 0h40v116h-40z" fill="#FFD9BF"/><path d="M104 380h304v36H104z" fill="#FFF9F4"/></svg>';
+const LOGO = '<svg aria-hidden="true" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#C2410C"/><path d="M128 262l84 84 172-178" fill="none" stroke="#FFF9F4" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/><path d="M128 410h256" stroke="#FFD9BF" stroke-width="34" stroke-linecap="round"/></svg>';
 const btn = (a, v, txt, cls = 'btn', extra = '') => `<button class="${cls}" data-a="${a}" data-v="${h(v)}" ${extra}>${txt}</button>`;
 const bar = (a, b, m = '') => `<div class="bar ${m}"><i style="width:${pct(a, b)}%"></i></div>`;
 const tagM = t => `<span class="tag m ${area(t)}">${area(t)}</span>${selo(t)}`;
@@ -375,7 +376,7 @@ let tick = 0;
 function mostra(topo) {
   contas(); const f = document.activeElement, k = f && f.dataset && f.dataset.a ? [f.dataset.a, f.dataset.v] : null, ab = topo ? [] : [...document.querySelectorAll('details[data-d]')].map(d => [d.dataset.d, d.open]);
   document.documentElement.dataset.t = S.tema || (matchMedia('(prefers-color-scheme:dark)').matches ? 'e' : 'c'); document.documentElement.style.setProperty('--f', S.fonte);
-  $('app').innerHTML = TELAS[V](); menu(); clearInterval(gtick); if (cronoHoje() && !S.crono.fim && V !== 'guia') gtick = setInterval(() => document.querySelectorAll('.crono').forEach(x => x.textContent = hms(decorrido())), 1000); if (V === 'guia') { relGuia(); gtick = setInterval(relGuia, 1000) } else if (cronoHoje() && !S.crono.fim && S.guia && ['aula', 'caderno', 'treino', 'resultado', 'cartoes', 'revisao'].includes(V)) $('app').insertAdjacentHTML('afterbegin', `<div style="margin-bottom:12px">${btn('ir', 'guia', `Voltar ao plano · <span class="crono">${hms(decorrido())}</span>`, 'btn')}</div>`); ab.forEach(([d, o]) => { const e = document.querySelector(`details[data-d="${d}"]`); if (e) e.open = o });
+  $('app').innerHTML = TELAS[V](); menu(); telaLigada(); clearInterval(gtick); if (cronoHoje() && !S.crono.fim && V !== 'guia') gtick = setInterval(() => document.querySelectorAll('.crono').forEach(x => x.textContent = hms(decorrido())), 1000); if (V === 'guia') { relGuia(); gtick = setInterval(relGuia, 1000) } else if (cronoHoje() && !S.crono.fim && S.guia && ['aula', 'caderno', 'treino', 'resultado', 'cartoes', 'revisao'].includes(V)) $('app').insertAdjacentHTML('afterbegin', `<div style="margin-bottom:12px">${btn('ir', 'guia', `Voltar ao plano · <span class="crono">${hms(decorrido())}</span>`, 'btn')}</div>`); ab.forEach(([d, o]) => { const e = document.querySelector(`details[data-d="${d}"]`); if (e) e.open = o });
   clearInterval(tick); if (S.run && S.run.fim) tick = setInterval(relogio, 1000);
   if (topo) { scrollTo(0, 0); if (k) $('app').focus({ preventScroll: true }) } else if (k) { const e = [...document.querySelectorAll('[data-a]')].find(e => e.dataset.a === k[0] && e.dataset.v === k[1]); if (e) e.focus({ preventScroll: true }) }
 }
@@ -389,7 +390,7 @@ const ORDEM = (() => { const f = []; for (const a of AREAS) for (const c of ['I'
 function plano() {
   const hj = dia(), out = []; if (hj > PROVA) return out;
   const util = k => dt(k).getDay() !== 0 && k !== PROVAS.I.data, conta = (de, ate) => { let n = 0; for (let k = de; k <= ate; k = dia(1, dt(k))) if (util(k)) n++; return n };
-  const doIbge = i => BY[i].c !== 'C', fila = fora => ORDEM.filter(i => !visto(i) && !fora.includes(i));
+  const doIbge = i => BY[i].c !== 'C', fila = fora => ORDEM.filter(i => !visto(i) && !fora.includes(i) && doFoco(i));
   const cota = (l, k) => { const a = l.filter(doIbge); return k <= FIM_IBGE && a.length ? Math.ceil(a.length / conta(k, FIM_IBGE)) : Math.ceil(l.length / Math.max(1, conta(k, FIM_AULAS))) };
   S.plano = { k: hj, ids: sessao().ids.slice() };
   let r = fila(S.plano.ids);
@@ -407,7 +408,10 @@ function plano() {
   } return out
 }
 const MIN_AULA = 20;
-const fase = k => k <= FIM_IBGE ? 1 : k < PROVAS.I.data ? 2 : k === PROVAS.I.data ? 3 : k <= FIM_AULAS ? 4 : k < PROVA ? 5 : k === PROVA ? 6 : 7;
+const doFoco = i => !S.foco || (S.foco === 'I' ? BY[i].c !== 'C' : BY[i].c !== 'I');
+const provasFoco = () => S.foco ? [S.foco] : ['I', 'C'];
+const novato = () => !S.ini && !Object.keys(S.q).length && !S.tempo;
+const fase = k => S.foco === 'C' && k <= FIM_AULAS ? 4 : S.foco === 'I' && k > PROVAS.I.data ? 7 : k <= FIM_IBGE ? 1 : k < PROVAS.I.data ? 2 : k === PROVAS.I.data ? 3 : k <= FIM_AULAS ? 4 : k < PROVA ? 5 : k === PROVA ? 6 : 7;
 const FASES = [
   [1, 'até 23/01', 'IBGE em primeiro lugar', 'Aulas novas: cerca de 3 do que cai no IBGE para cada 1 só da Câmara. Domingo é meia prova.'],
   [2, '24/01 a 30/01', 'Reta final do IBGE', 'Sem assunto novo: erros, cartões e simulado do IBGE.'],
@@ -420,7 +424,7 @@ function sessao() {
   const cam = f >= 4, sim = m >= 120 && (f === 2 || f === 5 || dt(hj).getDay() === 0), reta = f === 2 || f === 5;
   let ids = [];
   if (f === 1 || f === 4) {
-    const livre = ORDEM.filter(i => !visto(i) && (f === 1 || BY[i].c !== 'I'));
+    const livre = ORDEM.filter(i => !visto(i) && (f === 1 || BY[i].c !== 'I') && doFoco(i));
     const n = sim ? Math.floor((m - 120) * .7 / MIN_AULA) : Math.max(1, Math.floor(m * .7 / MIN_AULA));
     if (f === 4) ids = livre.slice(0, n);
     else {
@@ -459,8 +463,20 @@ function passos() {
   }
   return out;
 }
-let gtick = 0;
-const relGuia = () => { const e = $('gt'); if (!e || !S.guia) return; document.querySelectorAll('.crono').forEach(x => x.textContent = hms(decorrido())); const s = Math.round((S.guia.fim - Date.now()) / 1000), a = Math.abs(s); e.textContent = (s < 0 ? '+' : '') + Math.floor(a / 60) + ':' + String(a % 60).padStart(2, '0'); if (s === 0) aviso('Tempo deste passo acabou. Siga para o próximo.') };
+let gtick = 0, trava = null, pedindo = false, vibrou = '';
+async function telaLigada() {
+  const quer = !!(cronoHoje() && !S.crono.fim && S.crono.ini) && document.visibilityState === 'visible';
+  if (quer && !trava && !pedindo && navigator.wakeLock) { pedindo = true; try { trava = await navigator.wakeLock.request('screen'); trava.addEventListener('release', () => trava = null) } catch (e) { } pedindo = false }
+  else if (!quer && trava) { trava.release().catch(() => { }); trava = null }
+}
+function fimPasso() {
+  const c = cronoHoje(); if (!c || c.fim || !c.ini || !S.guia || S.guia.fim > Date.now()) return;
+  const k = S.guia.i + ':' + S.guia.fim; if (vibrou === k) return; vibrou = k;
+  if (navigator.vibrate) navigator.vibrate([250, 120, 250]); aviso('Tempo deste passo acabou. Siga para o próximo.');
+}
+document.addEventListener('visibilitychange', () => { telaLigada(); fimPasso() });
+setInterval(fimPasso, 1000);
+const relGuia = () => { const e = $('gt'); if (!e || !S.guia) return; document.querySelectorAll('.crono').forEach(x => x.textContent = hms(decorrido())); const s = Math.round((S.guia.fim - Date.now()) / 1000), a = Math.abs(s); e.textContent = (s < 0 ? '+' : '') + Math.floor(a / 60) + ':' + String(a % 60).padStart(2, '0') };
 const vaiPasso = i => { const p = passos(); S.guia = { k: dia(), m: sessao().m, i, fim: Date.now() + (p[i] ? p[i].min : 0) * 6e4 }; salva() };
 const INT = [3, 5, 7, 15, 30];
 const decorrido = () => { const c = S.crono; return c ? c.acc + (c.ini ? Date.now() - c.ini : 0) : 0 };
@@ -546,17 +562,22 @@ const TELAS = {
     <div class="c g"><h2>Cronograma até as provas</h2>${FASES.map(([n, q, nome, como]) => `<div style="${f > n && !(f === 3 && n === 4) ? 'opacity:.55' : ''}"><h3>${q}: ${nome}${f === n ? ' <span class="tag">agora</span>' : ''}</h3><p class="s">${como}</p></div>`).join('')}<p class="s"><b>31/01</b> prova do IBGE. <b>07/03</b> prova da Câmara.</p><div>${btn('ir', 'plano', 'Ver dia por dia', 'out')}</div></div></div>`
   },
   inicio() {
-    const n = dif(dia(), PROVA), hj = plano()[0], prox = EDITAL.filter(e => !passou(e)).sort((a, b) => ((a[0] >= dia() ? a[0] : a[1]) + (a[1] || a[0])).localeCompare((b[0] >= dia() ? b[0] : b[1]) + (b[1] || b[0]))).slice(0, 3);
-    const p0 = '2026-12-29', tot = dif(p0, PROVA), pos = k => Math.max(0, Math.min(100, dif(p0, k) / tot * 100)), x = S.d[dia()] || [0, 0], sq = sequencia(), cont = S.last && !visto(S.last) ? BY[S.last] : null, v = vencidas().length;
-    const marcos = [[p0, 'Inscrição'], ['2027-02-05', 'Boleto'], [PROVA, 'Prova']];
-    return `<div class="g g28">${veio ? `<div class="c avi">Trouxe do app anterior ${pl(veio, 'resposta', 'respostas')}. Seus erros já estão na Revisão.</div>` : ''}${guardou ? '' : '<div class="c avi">Este navegador não está guardando o progresso. Copie o backup em Ajustes antes de sair.</div>'}${pend()}
-    <section class="hero">${['I', 'C'].map(k => { const p = PROVAS[k], d = dif(dia(), p.data); return `<div class="g"><h1>${k === 'I' ? 'IBGE Recenseador' : 'Câmara de Jacutinga'}</h1><div class="dias"><b>${d > 0 ? d : d === 0 ? 'Hoje' : 'Fim'}</b><span>${d > 0 ? 'dias até<br>' + br(p.data) + '/2027' : d === 0 ? 'é a prova' : 'prova feita'}</span></div></div>` }).join('')}
-    <div class="g g16" style="grid-column:1/-1"><div class="row">${btn('ir', cont ? 'aula-' + cont.id : hj && hj.ids.find(i => !visto(i)) ? 'aula-' + hj.ids.find(i => !visto(i)) : 'questoes', cont ? 'Continuar: ' + h(cont.t) : 'Começar o estudo de hoje')}</div>
-    <p class="s">${x[0] ? `Hoje: ${pl(x[0], 'questão', 'questões')}, ${pct(x[1], x[0])}% de acerto.` : 'Nenhuma questão respondida hoje ainda.'}${sq > 1 ? ` Você estuda há ${sq} dias seguidos.` : ''}</p></div></section>
-    <section class="duas">${AREAS.map(a => { const s = somaA(a); return `<button class="c mat ${a}" data-a="ir" data-v="materias-${norm(a)}"><span class="row bt"><h2>${a}</h2><span class="s">${Object.values(PROVAS).map(p => [p.n, p.peso[AREAS.indexOf(a)]]).filter(x => x[1]).map(x => x.join(' ')).join(' · ')}</span></span><span class="row nw" style="align-items:end"><b class="n">${s.dom}</b><span class="s">de ${s.t} assuntos dominados<br>${s.n ? pct(s.ok, s.n) + '% de acerto' : 'sem respostas ainda'}</span></span>${bar(s.dom, s.t, a)}</button>` }).join('')}</section>
-    <section class="duas"><div class="c g"><div class="row bt"><h2>Plano de hoje</h2>${btn('ir', 'plano', 'Ver o plano todo', 'lk')}</div>${hj ? (hj.ids.length ? `<div>${hj.ids.map(tarefa).join('')}</div>` : `<p>${hj.txt || 'Aulas em dia. Use o tempo na revisão e nas questões.'}</p>${hj.ir ? btn('ir', hj.ir, 'Abrir', 'out') : ''}`) : '<p>A prova já passou. Acompanhe os resultados em Datas e regras.</p>'}
-    <div class="row">${btn('ir', 'revisao', v ? `Revisar ${pl(v, 'questão', 'questões')}` : 'Revisão em dia', v ? 'btn' : 'out')}${btn('ir', 'caderno', cadVenc().length ? `Caderno: ${cadVenc().length} para lembrar` : 'Abrir o caderno', cadVenc().length ? 'btn' : 'out')}${btn('dez', '', 'Treino rápido de 10', 'out')}</div></div>
-    <div class="c g"><div class="row bt"><h2>Próximas datas</h2>${btn('ir', 'datas', 'Todas', 'lk')}</div>${prox.map(e => `<div><b>${quando(e)}</b>${e[0] <= dia() ? ' <span class="tag">agora</span>' : ''}<br><span class="s">${e[2]}</span></div>`).join('')}</div></section></div>`
+    if (novato()) return `<div class="g g16 estreita">${cabeca('Bem-vindo', 'Duas perguntas e o seu plano fica pronto.')}
+    <div class="c g"><h2>1. Para qual concurso?</h2><div class="row">${[['', 'Os dois'], ['I', 'IBGE'], ['C', 'Câmara']].map(([v, l]) => btn('foco', v, l, 'chip', `aria-pressed="${(S.foco || '') === v}"`)).join('')}</div></div>
+    <div class="c g"><h2>2. Quanto tempo por dia?</h2><div class="row">${TEMPOS.map(([v, l]) => btn('padrao', String(v), l, 'chip', `aria-pressed="${(S.min || 60) === v}"`)).join('')}</div><p class="s">Dá para mudar em qualquer dia.</p></div>
+    <div>${btn('pronto', '', 'Criar meu plano', 'btn grande')}</div></div>`;
+    const t = sessao(), c = cronoHoje(), x = S.d[dia()] || [0, 0], sq = sequencia(), v = vencidas().length, cv = cadVenc().length;
+    const feitoHoje = (S.est[dia()] || 0) * 1000, prox = EDITAL.filter(e => !passou(e)).sort((a, b) => a[0].localeCompare(b[0]))[0], tem = blocos().length && ![3, 6, 7].includes(fase(dia()));
+    const rot = c && c.fim ? 'Ver o resumo de hoje' : c ? 'Continuar o estudo' : `Estudar agora · ${TEMPOS.find(y => y[0] === t.m)[1]}`;
+    const semBk = Object.keys(S.q).length >= 20 && (!S.bk || dif(S.bk, dia()) >= 7);
+    return `<div class="g g16 estreita">${veio ? `<div class="c avi">Trouxe do app anterior ${pl(veio, 'resposta', 'respostas')}. Seus erros já estão na Revisão.</div>` : ''}${guardou ? '' : '<div class="c avi">Este navegador não está guardando o progresso. Salve um backup em Ajustes antes de sair.</div>'}${pend()}
+    <section class="hero">${provasFoco().map(k => { const p = PROVAS[k], d = dif(dia(), p.data); return `<div class="g"><h2>${k === 'I' ? 'IBGE' : 'Câmara'}</h2><div class="dias"><b>${d > 0 ? d : d === 0 ? 'Hoje' : 'Fim'}</b><span>${d > 0 ? 'dias até<br>' + br(p.data) : d === 0 ? 'é a prova' : 'prova feita'}</span></div></div>` }).join('')}</section>
+    ${tem ? `<div class="g" style="gap:8px">${btn('guiar', '', rot, 'btn grande')}<div class="row" style="justify-content:center">${btn('ir', 'hoje', 'Ver o roteiro ou mudar o tempo', 'lk')}</div></div>` : `<div>${btn('ir', 'hoje', 'Ver o dia', 'btn grande')}</div>`}
+    <p class="s" style="text-align:center">${feitoHoje ? `Hoje: ${hms(feitoHoje)} estudados. ` : ''}${x[0] ? `${pl(x[0], 'questão', 'questões')}, ${pct(x[1], x[0])}% de acerto. ` : ''}${sq > 1 ? `${sq} dias seguidos.` : ''}</p>
+    ${v || cv ? `<div class="row">${v ? btn('ir', 'revisao', `Revisar ${pl(v, 'erro', 'erros')}`, 'out') : ''}${cv ? btn('ir', 'hoje', `${pl(cv, 'assunto', 'assuntos')} para lembrar`, 'out') : ''}</div>` : ''}
+    <div class="c g"><div class="row bt"><h2>Seu progresso</h2>${btn('ir', 'desempenho', 'Ver evolução', 'lk')}</div>${AREAS.filter(a => T.some(t => area(t) === a && doFoco(t.id))).map(a => { const s = somaA(a); return `<button class="item ${a}" data-a="ir" data-v="materias-${norm(a)}"><span class="cresce" style="flex:1"><span class="b">${a}</span>${bar(s.dom, s.t, a)}</span><span class="s">${s.dom} de ${s.t}</span></button>` }).join('')}</div>
+    ${prox ? `<div class="c g"><div class="row bt"><h2>Próxima data</h2>${btn('ir', 'datas', 'Todas', 'lk')}</div><p><b>${quando(prox)}</b><br><span class="s">${prox[2]}</span></p></div>` : ''}
+    ${semBk ? `<div class="c avi row bt"><p>Faz tempo que não salva um backup.</p>${btn('salvaarq', '', 'Salvar agora', 'out')}</div>` : ''}</div>`
   },
   materias() {
     const a = AREAS.find(x => norm(x) === ARG) || AREAS[0]; let g = '';
@@ -641,6 +662,8 @@ const TELAS = {
   desempenho() {
     const v = Object.values(S.q), ok = v.filter(x => x).length, hs = S.hist.filter(x => x.m === 'simulado'), u = [...Array(14)].map((_, i) => dia(i - 13)), mx = Math.max(10, ...u.map(k => (S.d[k] || [0])[0])), al = T.filter(t => EST[t.id].n).sort((a, b) => EST[a.id].ok / EST[a.id].n - EST[b.id].ok / EST[b.id].n);
     return `<div class="g g16">${cabeca('Desempenho', v.length ? `${pl(v.length, 'questão respondida', 'questões respondidas')}, ${pct(ok, v.length)}% de acerto na última tentativa.` : 'Responda as primeiras questões para ver seus números.')}
+    ${(() => { const s = [...Array(6)].map((_, i) => { let n = 0; for (let j = 0; j < 7; j++) n += S.est[dia(-(5 - i) * 7 - j)] || 0; return { n, k: dia(-(5 - i) * 7 - 6) } }), mx = Math.max(3600, ...s.map(y => y.n)); return `<div class="c g"><h2>Horas estudadas por semana</h2><div class="row nw" style="align-items:end;height:130px;gap:6px">${s.map(y => `<div class="cresce" style="text-align:center;font-size:13px">${y.n ? (y.n / 3600).toFixed(1).replace('.', ',') + ' h' : ''}<div style="height:${y.n / mx * 80}px;background:var(--o);border-radius:5px 5px 0 0"></div><span class="s" style="font-size:13px">${br(y.k)}</span></div>`).join('')}</div><p class="s">Conta o tempo do cronômetro ao concluir ou encerrar o estudo.</p></div>` })()}
+    ${(() => { const f = al.filter(t => EST[t.id].ok / EST[t.id].n < 2 / 3).slice(0, 5); return f.length ? `<div class="c g avi"><h2>Pontos fracos</h2><div>${f.map(t => `<button class="item" data-a="ir" data-v="aula-${t.id}"><span class="cresce b">${h(t.t)}</span><span class="s">${pct(EST[t.id].ok, EST[t.id].n)}%</span></button>`).join('')}</div></div>` : '' })()}
     <div class="duas"><div class="c g"><h2>Por matéria</h2>${AREAS.map(a => { const s = somaA(a); return `<div class="g ${a}" style="gap:6px"><div class="row bt"><b>${a}</b><span class="s">${s.n ? `${pct(s.ok, s.n)}% de ${s.n}` : 'sem respostas'}</span></div>${bar(s.ok, s.n, a)}</div>` }).join('')}</div>
     <div class="c g"><h2>Se a prova fosse hoje</h2>${['I', 'C'].map(k => { const p = PROVAS[k], us = AREAS.filter((a, i) => p.peso[i]), ok = us.every(a => somaA(a).n >= 10), tot = p.peso.reduce((a, b) => a + b), v = AREAS.reduce((s, a, i) => { const x = somaA(a); return s + (x.n ? x.ok / x.n : 0) * p.peso[i] }, 0); return `<div><b>${p.n}</b>: ${ok ? `${Math.round(v / tot * 100)}% (mínimo ${k === 'I' ? 30 : 50}%)` : 'responda 10 questões de cada matéria'}</div>` }).join('')}</div></div>
     <div class="c g"><h2>Últimos 14 dias</h2><div class="row nw" style="align-items:end;height:110px;gap:4px" role="img" aria-label="Questões por dia nos últimos 14 dias">${u.map(k => { const n = (S.d[k] || [0])[0]; return `<div class="cresce" style="text-align:center;font-size:13px" title="${br(k)}: ${n}">${n || ''}<div style="height:${n / mx * 70}px;background:var(--o);border-radius:5px 5px 0 0"></div><span class="s" style="font-size:13px">${k.slice(8)}</span></div>` }).join('')}</div></div>
@@ -660,7 +683,9 @@ const TELAS = {
   ajustes() {
     return `<div class="g g16">${cabeca('Ajustes e backup')}<div class="duas"><div class="g g16"><div class="c g"><h2>Aparência</h2><div class="row">${[['', 'Igual ao aparelho'], ['c', 'Claro'], ['e', 'Escuro']].map(([v, l]) => btn('tema', v, l, 'chip', `aria-pressed="${S.tema === v}"`)).join('')}</div><h3>Tamanho do texto</h3><div class="row">${[[.9, 'Pequeno'], [1, 'Normal'], [1.12, 'Grande'], [1.25, 'Muito grande']].map(([v, l]) => btn('fonte', v, l, 'chip', `aria-pressed="${S.fonte === v}"`)).join('')}</div></div>
     <div class="c g"><h2>Levar o progresso para outro aparelho</h2><p>O progresso fica só neste navegador. Copie o código aqui e cole no outro aparelho. O código do app anterior também funciona.</p><label class="f">Código<textarea id="bk" rows="4"></textarea></label><div class="row">${btn('copia', '', 'Copiar meu código')}${btn('cola', '', 'Carregar o código colado', 'out')}</div></div></div>
-    <div class="g g16"><div class="c g"><h2>Atalhos no computador</h2><p>Durante um treino: A, B, C, D ou E escolhe; Enter responde e avança; setas mudam de questão.</p></div><div class="c g"><h2>Sobre o conteúdo</h2><p>Aulas e questões são autorais, escritas a partir do edital, da Lei Orgânica, do Regimento Interno do Estatuto e da apostila do Censo. Não são questões de provas anteriores nem da banca.</p></div><div class="c g"><h2>Apagar tudo</h2><p>Remove respostas, anotações e notas deste aparelho. Não dá para desfazer.</p>${btn('zera', '', conf === 'zera' ? 'Toque de novo para apagar' : 'Apagar meu progresso', 'out')}</div></div></div></div>`
+    <div class="g g16"><div class="c g"><h2>Backup em arquivo</h2><p>Salve e guarde no Drive. Para voltar, escolha o arquivo.</p><p class="s">${S.bk ? 'Último backup: ' + br(S.bk) : 'Nenhum backup ainda.'}</p><div>${btn('salvaarq', '', 'Salvar backup')}</div><label class="f">Restaurar de um arquivo<input type="file" id="arq" accept=".json,.txt,application/json,text/plain"></label></div>
+    <div class="c g"><h2>Meu estudo</h2><div class="row">${[['', 'Os dois'], ['I', 'IBGE'], ['C', 'Câmara']].map(([v, l]) => btn('foco', v, l, 'chip', `aria-pressed="${(S.foco || '') === v}"`)).join('')}</div></div>
+    <div class="c g"><h2>Atalhos no computador</h2><p>Durante um treino: A, B, C, D ou E escolhe; Enter responde e avança; setas mudam de questão.</p></div><div class="c g"><h2>Sobre o conteúdo</h2><p>Aulas e questões são autorais, escritas a partir do edital, da Lei Orgânica, do Regimento Interno do Estatuto e da apostila do Censo. Não são questões de provas anteriores nem da banca.</p></div><div class="c g"><h2>Apagar tudo</h2><p>Remove respostas, anotações e notas deste aparelho. Não dá para desfazer.</p>${btn('zera', '', conf === 'zera' ? 'Toque de novo para apagar' : 'Apagar meu progresso', 'out')}</div></div></div></div>`
   },
   mais() { return `<div class="g g16">${cabeca('Mais')}<div class="lista dupla">${MENU.filter(m => !['inicio', 'hoje', 'materias', 'questoes'].includes(m[0])).map(([v, l]) => `<button class="top" data-a="ir" data-v="${v}">${ic(v)}<span class="cresce b">${l}</span>${v === 'revisao' && vencidas().length ? `<span class="tag">${vencidas().length} hoje</span>` : ''}</button>`).join('')}</div></div>` }
 };
@@ -772,12 +797,20 @@ const AC = {
   fcz: () => { D.K.forEach((k, i) => { if (!fcg || k[0] === fcg) S.fc[i] = [S.fc[i] ? S.fc[i][0] : 0, dia()] }); salva(); mostra() },
   tema: v => { S.tema = v; salva(); mostra() }, fonte: v => { S.fonte = +v; salva(); mostra() },
   copia: async () => { const c = JSON.stringify(S); $('bk').value = c; try { await navigator.clipboard.writeText(c); aviso('Código copiado.') } catch (e) { $('bk').select(); aviso('Código pronto. Copie o texto selecionado.') } },
+  foco: v => { S.foco = v; S.tempo = S.tempo ? { m: S.tempo.m } : null; S.plano = null; salva(); mostra() },
+  padrao: v => { S.min = +v; salva(); mostra() },
+  pronto: () => { S.ini = 1; S.tempo = { m: S.min || 60 }; S.plano = null; salva(); mostra(1) },
+  salvaarq: async () => {
+    const antes = S.bk; S.bk = dia(); const nome = `backup-concursos-${dia()}.txt`, f = new File([JSON.stringify(S)], nome, { type: 'text/plain' });
+    try { if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f] }); else { const u = URL.createObjectURL(f), a = document.createElement('a'); a.href = u; a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1e3) } salva(); mostra(); aviso('Backup criado. Guarde no Drive.') }
+    catch (e) { S.bk = antes; aviso('O backup não foi salvo.') } },
   cola: () => { try { const s = JSON.parse($('bk').value); if (!s || typeof s.q !== 'object' || !s.q) throw 0; S = s.rev ? limpa(s) : antigo(s); UI = {}; salva(); mostra(); aviso(`Progresso carregado: ${pl(Object.keys(S.q).length, 'resposta', 'respostas')}.`) } catch (e) { aviso('Esse código não é válido. Seu progresso atual foi mantido.') } },
   zera: () => { if (conf !== 'zera') { conf = 'zera'; return mostra() } conf = ''; const { tema, fonte } = S; S = Object.assign(NOVO(), { tema, fonte }); UI = {}; sala = []; salva(); mostra(); aviso('Progresso apagado.') },
   agenda: () => { const u = URL.createObjectURL(new Blob([agenda()], { type: 'text/calendar' })), a = document.createElement('a'); a.href = u; a.download = 'datas-concursos.ics'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1e3) }
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; if (!['entrega', 'larga', 'zera'].includes(b.dataset.a)) conf = ''; AC[b.dataset.a](b.dataset.v) });
-document.addEventListener('change', e => { const i = e.target.id; if (i === 'fa') { F.a = e.target.value; F.t = '' } else if (i === 'ft') F.t = e.target.value; else if (i === 'fs') F.st = e.target.value; else if (i === 'fo') { F.o = e.target.value; mistFiltro = Date.now() } else return; F.pg = 0; mostra(); const x = $(i); if (x) x.focus() });
+document.addEventListener('change', e => { const i = e.target.id;
+  if (i === 'arq') { const f = e.target.files[0]; if (f) f.text().then(tx => { try { const s = JSON.parse(tx); if (!s || typeof s.q !== 'object' || !s.q) throw 0; S = s.rev ? limpa(s) : antigo(s); UI = {}; salva(); mostra(); aviso('Backup restaurado.') } catch (er) { aviso('Arquivo inválido. Seu progresso foi mantido.') } }); return } if (i === 'fa') { F.a = e.target.value; F.t = '' } else if (i === 'ft') F.t = e.target.value; else if (i === 'fs') F.st = e.target.value; else if (i === 'fo') { F.o = e.target.value; mistFiltro = Date.now() } else return; F.pg = 0; mostra(); const x = $(i); if (x) x.focus() });
 let esp; document.addEventListener('input', e => { const x = e.target;
   if (x.id === 'busca') { const q = norm(x.value.trim()); document.querySelectorAll('.top[data-s]').forEach(c => c.hidden = !c.dataset.s.includes(q)); document.querySelectorAll('.top[data-s]').forEach(c => c.style.display = c.hidden ? 'none' : ''); document.querySelectorAll('.grp').forEach(g => g.style.display = q ? 'none' : '') }
   else if (x.id === 'fb') { F.b = x.value; F.pg = 0; clearTimeout(esp); esp = setTimeout(() => { if (V !== 'questoes') return; mostra(); const n = $('fb'); if (n) { n.focus(); n.setSelectionRange(F.b.length, F.b.length) } }, 350) }
