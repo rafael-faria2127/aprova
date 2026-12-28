@@ -88,7 +88,7 @@ input[type=text],input[type=search],select,textarea{width:100%;font-size:16px;mi
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{#lado,#baixo,.corta{display:none}#corpo{margin:0}}
 
-.papel .row>h2{flex:1 1 0;min-width:0;overflow-wrap:anywhere}.papel .row>.pg{flex:none}.papel{overflow-wrap:anywhere;min-width:0}.papel .row>*{min-width:0}a.out{display:inline-block;text-decoration:none}.btn.grande{width:100%;min-height:64px;font-size:20px}input[type=file]{min-height:44px;font:inherit;max-width:100%}input[type=file]::file-selector-button{font:inherit;font-weight:700;padding:10px 14px;border:1.5px solid var(--o);border-radius:12px;background:transparent;color:inherit;margin-right:10px}.item>span.cresce,.item>span.cresce:first-child{flex:1 1 0;min-width:0;white-space:normal;overflow-wrap:anywhere}.duas>*{min-width:0}.com+p,p.mac{padding:10px 12px;border-radius:12px;background:rgba(234,88,12,.12)}summary{min-height:36px;cursor:pointer}</style>
+.papel .row>h2{flex:1 1 0;min-width:0;overflow-wrap:anywhere}.papel .row>.pg{flex:none}.papel{overflow-wrap:anywhere;min-width:0}.papel .row>*{min-width:0}a.out{display:inline-block;text-decoration:none}.btn.grande{width:100%;min-height:64px;font-size:20px}input[type=file]{min-height:44px;font:inherit;max-width:100%}input[type=file]::file-selector-button{font:inherit;font-weight:700;padding:10px 14px;border:1.5px solid var(--o);border-radius:12px;background:transparent;color:inherit;margin-right:10px}.item>span.cresce,.item>span.cresce:first-child{flex:1 1 0;min-width:0;white-space:normal;overflow-wrap:anywhere}.duas>*{min-width:0}.com+p,p.mac{padding:10px 12px;border-radius:12px;background:rgba(234,88,12,.12)}summary{min-height:36px;cursor:pointer}textarea,input[type=search],input[type=time]{font:inherit;width:100%;max-width:100%;box-sizing:border-box;padding:12px;border:1.5px solid rgba(128,128,128,.45);border-radius:12px;background:transparent;color:inherit}a.btn{display:inline-flex;align-items:center;text-decoration:none}:focus-visible{outline:3px solid var(--o);outline-offset:2px}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}</style>
 </head>
 <body>
 <a class="pula" href="#app">Ir para o conteúdo</a>
@@ -335,7 +335,9 @@ function limpa(s) {
   const gu = obj(s.guia); if (data(gu.k) && Number.isInteger(gu.i) && gu.i >= 0 && Number.isFinite(gu.fim)) n.guia = { k: gu.k, m: +gu.m, i: gu.i, fim: gu.fim };
   n.est = ok(s.est, data, x => Number.isFinite(x) && x >= 0);
   const cr = obj(s.crono); if (data(cr.k) && Number.isFinite(cr.acc) && Array.isArray(cr.q0)) n.crono = { k: cr.k, m: +cr.m, acc: cr.acc, ini: +cr.ini || 0, marca: +cr.marca || 0, p: obj(cr.p), feitos: +cr.feitos || 0, fim: cr.fim ? 1 : 0, somado: +cr.somado || 0, q0: cr.q0 };
-  n.foco = ['I', 'C'].includes(s.foco) ? s.foco : ''; n.ini = s.ini ? 1 : 0; n.zt = +s.zt || 0; n.ritmo = ['d', 'r'].includes(s.ritmo) ? s.ritmo : 'n'; n.min = +s.min || 0; n.bk = data(s.bk) ? s.bk : '';
+  n.foco = ['I', 'C'].includes(s.foco) ? s.foco : ''; n.ini = s.ini ? 1 : 0; n.zt = +s.zt || 0; n.meta = +s.meta || 0; n.hora = /^\d\d:\d\d$/.test(s.hora) ? s.hora : ''; n.meus = {}; n.passos = {};
+  for (const [k, c] of Object.entries(s.meus && typeof s.meus === 'object' ? s.meus : {})) if (c && typeof c.f === 'string' && typeof c.b === 'string') n.meus[k] = { f: c.f, b: c.b, n: +c.n || 0, d: String(c.d || ''), x: c.x ? 1 : 0, t: +c.t || 0 };
+  for (const [k, c] of Object.entries(s.passos && typeof s.passos === 'object' ? s.passos : {})) if (c) n.passos[k] = { v: c.v ? 1 : 0, t: +c.t || 0 }; n.ritmo = ['d', 'r'].includes(s.ritmo) ? s.ritmo : 'n'; n.min = +s.min || 0; n.bk = data(s.bk) ? s.bk : '';
   const r = s.run; if (r && Array.isArray(r.ids) && r.ids.length && r.ids.every(existe) && Array.isArray(r.a) && r.a.length === r.ids.length && r.i >= 0 && r.i < r.ids.length) n.run = { m: r.m === 'simulado' ? 'simulado' : 'treino', c: r.c === 1 ? 1 : 0, ids: r.ids, i: r.i, a: r.a.map(x => [0, 1, 2, 3, 4].includes(x) ? x : null), mk: obj(r.mk), sal: String(r.sal), ini: +r.ini || Date.now(), fim: +r.fim || 0 };
   return n;
 }
@@ -376,7 +378,7 @@ let tick = 0;
 function mostra(topo) {
   contas(); const f = document.activeElement, k = f && f.dataset && f.dataset.a ? [f.dataset.a, f.dataset.v] : null, ab = topo ? [] : [...document.querySelectorAll('details[data-d]')].map(d => [d.dataset.d, d.open]);
   document.documentElement.dataset.t = S.tema || (matchMedia('(prefers-color-scheme:dark)').matches ? 'e' : 'c'); document.documentElement.style.setProperty('--f', S.fonte);
-  $('app').innerHTML = TELAS[V](); menu(); telaLigada(); clearInterval(gtick); if (cronoHoje() && !S.crono.fim && V !== 'guia') gtick = setInterval(() => document.querySelectorAll('.crono').forEach(x => x.textContent = hms(decorrido())), 1000); if (V === 'guia') { relGuia(); gtick = setInterval(relGuia, 1000) } else if (cronoHoje() && !S.crono.fim && S.guia && ['aula', 'caderno', 'treino', 'resultado', 'cartoes', 'revisao'].includes(V)) $('app').insertAdjacentHTML('afterbegin', `<div style="margin-bottom:12px">${btn('ir', 'guia', `Voltar ao plano · <span class="crono">${hms(decorrido())}</span>`, 'btn')}</div>`); ab.forEach(([d, o]) => { const e = document.querySelector(`details[data-d="${d}"]`); if (e) e.open = o });
+  $('app').innerHTML = TELAS[V](); menu(); extrasTela(); telaLigada(); clearInterval(gtick); if (cronoHoje() && !S.crono.fim && V !== 'guia') gtick = setInterval(() => document.querySelectorAll('.crono').forEach(x => x.textContent = hms(decorrido())), 1000); if (V === 'guia') { relGuia(); gtick = setInterval(relGuia, 1000) } else if (cronoHoje() && !S.crono.fim && S.guia && ['aula', 'caderno', 'treino', 'resultado', 'cartoes', 'revisao'].includes(V)) $('app').insertAdjacentHTML('afterbegin', `<div style="margin-bottom:12px">${btn('ir', 'guia', `Voltar ao plano · <span class="crono">${hms(decorrido())}</span>`, 'btn')}</div>`); ab.forEach(([d, o]) => { const e = document.querySelector(`details[data-d="${d}"]`); if (e) e.open = o });
   clearInterval(tick); if (S.run && S.run.fim) tick = setInterval(relogio, 1000);
   if (topo) { scrollTo(0, 0); if (k) $('app').focus({ preventScroll: true }) } else if (k) { const e = [...document.querySelectorAll('[data-a]')].find(e => e.dataset.a === k[0] && e.dataset.v === k[1]); if (e) e.focus({ preventScroll: true }) }
 }
@@ -493,7 +495,13 @@ const cronoHoje = () => S.crono && S.crono.k === dia() ? S.crono : null;
 const provaDe = t => t.c === 'I' ? PROVAS.I.data : PROVAS.C.data;
 /* datas de revisão previstas se cada uma for feita no dia; nunca depois da prova */
 const previstas = t => { const out = []; let d = 0; for (const n of INT) { d += n; const k = dia(d); if (k > provaDe(t)) break; out.push(k) } return out };
-const linkAgenda = (k, nomes) => 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: 'Revisar para o concurso', details: 'Lembre de cabeça, sem olhar, e depois confira no app:\n' + nomes.join('\n'), dates: `${k.replace(/-/g, '')}T180000/${k.replace(/-/g, '')}T182000`, ctz: 'America/Sao_Paulo' });
+const escIcs = x => String(x).replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1');
+const evento = (k, hora, titulo, desc, regra = '') => ['BEGIN:VEVENT', `UID:${k}-${hora.replace(':', '')}-${titulo.length}@meusconcursos`, `DTSTAMP:${k.replace(/-/g, '')}T000000Z`, `DTSTART:${k.replace(/-/g, '')}T${hora.replace(':', '')}00`, 'DURATION:PT20M', regra, `SUMMARY:${escIcs(titulo)}`, `DESCRIPTION:${escIcs(desc)}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:PT0M', `DESCRIPTION:${escIcs(titulo)}`, 'END:VALARM', 'END:VEVENT'].filter(Boolean).join('\r\n');
+function baixaIcs(nome, eventos) {
+  if (/claude|anthropic/.test(location.hostname)) { aviso('Na prévia não dá para baixar. No site publicado funciona.'); return }
+  const u = URL.createObjectURL(new Blob([['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Meus concursos//PT', ...eventos, 'END:VCALENDAR'].join('\r\n')], { type: 'text/calendar' })), a = document.createElement('a');
+  a.href = u; a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1e3); aviso('Abra o arquivo baixado e salve no Calendário.');
+}
 const agendar = id => { if (!S.cad[id]) S.cad[id] = [0, dia(INT[0])]; S.lido[id] = 1 };
 function encerra() {
   const c = cronoHoje(); if (!c || c.fim) return;
@@ -510,13 +518,13 @@ function resumo(p) {
   return `<div class="g g16 estreita">${cabeca('Resumo do estudo de hoje', br(c.k))}
   <div class="c g"><p class="nota" style="text-align:center">${hms(c.acc)}</p><p style="text-align:center">de tempo estudado. Planejado: ${c.m} min${dif_ ? `, ${Math.abs(dif_)} min ${dif_ > 0 ? 'a mais' : 'a menos'}` : ''}.</p><p class="s">Passos concluídos: ${c.feitos} de ${p.length}. Questões: ${qn}${qn ? `, ${pct(qok, qn)}% de acerto` : ''}. Nos últimos 7 dias: ${hms(semana)}.</p></div>
   <div class="c g"><h2>Assuntos novos</h2>${lista(ids, id => ` <span class="s">revisar em ${br(S.cad[id] ? S.cad[id][1] : dia(INT[0]))}</span>`)}<h2>Revisados</h2>${lista(rev, id => S.cad[id] ? ` <span class="s">próxima em ${br(S.cad[id][1])}</span>` : '')}</div>
-  ${Object.keys(datas).length ? `<div class="c g"><h2>Avisos no celular</h2><p>Toque em cada data e salve na agenda. É ela que vai te notificar.</p><div class="row">${Object.keys(datas).sort().map(k => `<a class="out" target="_blank" rel="noopener" href="${h(linkAgenda(k, datas[k]))}">${br(k)}</a>`).join('')}</div></div>` : ''}
+  ${Object.keys(datas).length ? `<div class="c g"><h2>Avisos no celular</h2><p>Toque em cada data, abra o arquivo baixado e salve no Calendário. É ele que vai te avisar, às 18h.</p><div class="row">${Object.keys(datas).sort().map(k => btn('ics', [k, ...datas[k]].join('|'), br(k), 'out')).join('')}</div></div>` : ''}
   <div class="row">${c.feitos < p.length ? btn('retoma', '', 'Retomar o plano') : ''}${btn('ir', 'hoje', 'Voltar para Hoje', 'out')}</div></div>`;
 }
 const tarefa = i => `<button class="item ${area(BY[i])}" data-a="ir" data-v="aula-${i}"><span class="bola ${visto(i) ? 'ok' : ''}">${visto(i) ? ic('ok') : ''}</span><span><span class="b">${h(BY[i].t)}</span><br><span class="s">${area(BY[i])}</span> ${selo(BY[i])}</span></button>`;
 
 /* ---------- telas ---------- */
-const EDITAL = [['2026-12-29', '2027-02-04', 'Inscrições pela internet, com pedidos de PcD, condição especial e lactante'], ['2026-12-29', '2026-12-31', 'Pedido de isenção da taxa'], ['2027-01-12', '', 'Resultado dos pedidos de isenção'], ['2027-01-13', '2027-01-15', 'Recurso sobre a isenção'], ['2027-01-22', '', 'Resposta aos recursos sobre a isenção'], ['2027-02-05', '', 'Último dia para pagar o boleto'], ['2027-02-16', '', 'Lista de inscritos'], ['2027-02-17', '2027-02-19', 'Recurso sobre a inscrição e correção de dados'], ['2027-02-26', '', 'Resposta aos recursos sobre a inscrição'], ['2027-03-02', '', 'Convocação com local e horário da prova'], ['2027-03-07', '', 'Prova objetiva'], ['2027-03-09', '', 'Gabarito preliminar'], ['2027-03-10', '2027-03-12', 'Recurso sobre o gabarito'], ['2027-03-30', '', 'Gabarito final e resultado preliminar'], ['2027-03-31', '2027-04-02', 'Recurso sobre o resultado'], ['2027-04-08', '', 'Resultado final e homologação']];
+const EDITAL = [['2026-12-28', '2027-02-04', 'Inscrições pela internet, com pedidos de PcD, condição especial e lactante'], ['2026-12-28', '2026-12-30', 'Pedido de isenção da taxa (só eleitor convocado pela Justiça Eleitoral, 2 eventos)'], ['2027-01-12', '', 'Resultado dos pedidos de isenção'], ['2027-01-13', '2027-01-15', 'Recurso sobre a isenção'], ['2027-01-22', '', 'Resposta aos recursos sobre a isenção'], ['2027-02-05', '', 'Último dia para pagar o boleto'], ['2027-02-16', '', 'Lista de inscritos'], ['2027-02-17', '2027-02-19', 'Recurso sobre a inscrição e correção de dados'], ['2027-02-26', '', 'Resposta aos recursos sobre a inscrição'], ['2027-03-02', '', 'Convocação com local e horário da prova'], ['2027-03-07', '', 'Prova objetiva'], ['2027-03-09', '', 'Gabarito preliminar'], ['2027-03-10', '2027-03-12', 'Recurso sobre o gabarito'], ['2027-03-30', '', 'Gabarito final e resultado preliminar'], ['2027-03-31', '2027-04-02', 'Recurso sobre o resultado'], ['2027-04-08', '', 'Resultado final e homologação']];
 EDITAL.forEach(e => e[2] = 'Câmara: ' + e[2]);
 EDITAL.push(...[["2026-11-06", "2026-11-30", "IBGE: Inscrições (encerradas)"], ["2026-12-14", "", "IBGE: Relação preliminar de inscrições"], ["2026-12-15", "2026-12-16", "IBGE: Recurso sobre a inscrição"], ["2027-01-05", "", "IBGE: Relação definitiva de inscrições"], ["2027-01-26", "", "IBGE: Cartão de Confirmação com o local de prova"], ["2027-01-26", "2027-01-29", "IBGE: Atendimento sobre locais de prova"], ["2027-01-31", "", "IBGE: Prova objetiva, 13h às 17h"], ["2027-02-01", "", "IBGE: Gabarito preliminar"], ["2027-02-02", "2027-02-03", "IBGE: Recurso sobre o gabarito"], ["2027-03-05", "", "IBGE: Resultado preliminar"], ["2027-03-08", "2027-03-09", "IBGE: Recurso sobre o resultado"], ["2027-04-30", "", "IBGE: Resultado final"]]);
 EDITAL.sort((a, b) => a[0].localeCompare(b[0]));
@@ -588,7 +596,7 @@ const TELAS = {
     ${tem ? `<div class="g" style="gap:8px">${btn('guiar', '', rot, 'btn grande')}<div class="row" style="justify-content:center">${btn('ir', 'hoje', 'Ver o roteiro ou mudar o tempo', 'lk')}</div></div>` : `<div>${btn('ir', 'hoje', 'Ver o dia', 'btn grande')}</div>`}
     <p class="s" style="text-align:center">${feitoHoje ? `Hoje: ${hms(feitoHoje)} estudados. ` : ''}${x[0] ? `${pl(x[0], 'questão', 'questões')}, ${pct(x[1], x[0])}% de acerto. ` : ''}${sq > 1 ? `${sq} dias seguidos.` : ''}</p>
     ${v || cv ? `<div class="row">${v ? btn('ir', 'revisao', `Revisar ${pl(v, 'erro', 'erros')}`, 'out') : ''}${cv ? btn('ir', 'hoje', `${pl(cv, 'assunto', 'assuntos')} para lembrar`, 'out') : ''}</div>` : ''}
-    ${cardConta(true)}
+    ${cardInicio()}${cardConta(true)}
     <div class="c g"><div class="row bt"><h2>Seu progresso</h2>${btn('ir', 'desempenho', 'Ver evolução', 'lk')}</div>${AREAS.filter(a => T.some(t => area(t) === a && doFoco(t.id))).map(a => { const s = somaA(a); return `<button class="item ${a}" data-a="ir" data-v="materias-${norm(a)}"><span class="cresce" style="flex:1"><span class="b">${a}</span>${bar(s.dom, s.t, a)}</span><span class="s">${s.dom} de ${s.t}</span></button>` }).join('')}</div>
     ${prox ? `<div class="c g"><div class="row bt"><h2>Próxima data</h2>${btn('ir', 'datas', 'Todas', 'lk')}</div><p><b>${quando(prox)}</b><br><span class="s">${prox[2]}</span></p></div>` : ''}
     ${semBk ? `<div class="c avi row bt"><p>Faz tempo que não salva um backup.</p>${btn('salvaarq', '', 'Salvar agora', 'out')}</div>` : ''}</div>`
@@ -699,6 +707,7 @@ const TELAS = {
     ${cardConta()}<div class="c g"><h2>Levar o progresso para outro aparelho</h2><p>Sem entrar com o Google, o progresso fica só neste navegador. Copie o código aqui e cole no outro aparelho. O código do app anterior também funciona.</p><label class="f">Código<textarea id="bk" rows="4"></textarea></label><div class="row">${btn('copia', '', 'Copiar meu código')}${btn('cola', '', 'Carregar o código colado', 'out')}</div></div></div>
     <div class="g g16"><div class="c g" ${/claude|anthropic/.test(location.hostname) ? 'hidden style="display:none"' : ''}><h2>Backup em arquivo</h2><p>Salve e guarde no Drive. Para voltar, escolha o arquivo.</p><p class="s">${S.bk ? 'Último backup: ' + br(S.bk) : 'Nenhum backup ainda.'}</p><div>${btn('salvaarq', '', 'Salvar backup')}</div><label class="f">Restaurar de um arquivo<input type="file" id="arq" accept=".json,.txt,application/json,text/plain"></label></div>
     <div class="c g"><h2>Ritmo de escrita</h2><p>Define o tempo para copiar no caderno.</p>${escolheRitmo()}</div>
+    <div class="c g"><h2>Meta de estudo por dia</h2><div class="row">${TEMPOS.map(([v, l]) => btn('meta', String(v), l, 'chip', `aria-pressed="${metaMin() === v}"`)).join('')}</div><div class="row">${btn('ir', 'ajuda', 'Lembrete diário e ajuda', 'out')}${btn('refazPassos', '', 'Reabrir próximos passos', 'out')}</div></div>
     <div class="c g"><h2>Meu estudo</h2><div class="row">${[['', 'Os dois'], ['I', 'IBGE'], ['C', 'Câmara']].map(([v, l]) => btn('foco', v, l, 'chip', `aria-pressed="${(S.foco || '') === v}"`)).join('')}</div></div>
     <div class="c g"><h2>Atalhos no computador</h2><p>Durante um treino: A, B, C, D ou E escolhe; Enter responde e avança; setas mudam de questão.</p></div><div class="c g"><h2>Sobre o conteúdo</h2><p>Aulas e questões são autorais, escritas a partir do edital, da Lei Orgânica, do Regimento Interno do Estatuto e da apostila do Censo. Não são questões de provas anteriores nem da banca.</p></div><div class="c g"><h2>Apagar tudo</h2><p>Remove respostas, anotações e notas deste aparelho. Não dá para desfazer.</p>${btn('zera', '', conf === 'zera' ? 'Toque de novo para apagar' : 'Apagar meu progresso', 'out')}</div></div></div></div>`
   },
@@ -827,6 +836,7 @@ const AC = {
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; if (!['entrega', 'larga', 'zera'].includes(b.dataset.a)) conf = ''; AC[b.dataset.a](b.dataset.v) });
 document.addEventListener('change', e => { const i = e.target.id;
+  if (i === 'hora') { S.hora = e.target.value; salva(); return }
   if (i === 'arq') { const f = e.target.files[0]; if (f) f.text().then(tx => { try { const s = JSON.parse(tx); if (!s || typeof s.q !== 'object' || !s.q) throw 0; S = s.rev ? limpa(s) : antigo(s); UI = {}; salva(); mostra(); aviso('Backup restaurado.') } catch (er) { aviso('Arquivo inválido. Seu progresso foi mantido.') } }); return } if (i === 'fa') { F.a = e.target.value; F.t = '' } else if (i === 'ft') F.t = e.target.value; else if (i === 'fs') F.st = e.target.value; else if (i === 'fo') { F.o = e.target.value; mistFiltro = Date.now() } else return; F.pg = 0; mostra(); const x = $(i); if (x) x.focus() });
 let esp; document.addEventListener('input', e => { const x = e.target;
   if (x.id === 'busca') { const q = norm(x.value.trim()); document.querySelectorAll('.top[data-s]').forEach(c => c.hidden = !c.dataset.s.includes(q)); document.querySelectorAll('.top[data-s]').forEach(c => c.style.display = c.hidden ? 'none' : ''); document.querySelectorAll('.grp').forEach(g => g.style.display = q ? 'none' : '') }
@@ -839,18 +849,79 @@ document.addEventListener('keydown', e => { if (V !== 'treino' || !S.run || e.ct
 addEventListener('hashchange', () => { if (CE.et !== 'lembrar' || CE.i || location.hash !== '#caderno-' + CE.id) CE = {}; rota() }); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => { if (!S.tema) mostra() });
 if (S.run && S.run.fim && Date.now() >= S.run.fim) entrega();
 if (veio) salva();
+
+/* ---------- extras ---------- */
+Object.assign(IC, { busca: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5', meus: 'M4 6h12v12H4zM8 3h12v12M10 9v6M7 12h6', ajuda: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17v.5' });
+MENU.push(['busca', 'Buscar'], ['meus', 'Meus cartões'], ['ajuda', 'Ajuda']);
+const meus = () => S.meus || (S.meus = {}), marcados = () => S.passos || (S.passos = {});
+const meusVivos = () => Object.entries(meus()).filter(([, c]) => !c.x);
+const meusHoje = () => meusVivos().filter(([, c]) => !c.d || c.d <= dia());
+const semAc = x => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const metaMin = () => S.meta || S.min || 60;
+const minHoje = () => { const c = S.crono; let s = S.est[dia()] || 0; if (c && c.k === dia() && !c.fim) s += Math.max(0, Math.round((decorrido() - (c.somado || 0)) / 1000)); return Math.floor(s / 60) };
+const PASSOS = [['insC', 'Fazer a inscrição da Câmara', '2026-12-28', '2027-02-04', 'https://institutoindec.org.br'], ['bolC', 'Pagar o boleto da Câmara (R$ 85)', '2026-12-28', '2027-02-05', ''], ['locI', 'Ver o local da prova do IBGE', '2027-01-26', '2027-01-31', ''], ['locC', 'Ver o local da prova da Câmara', '2027-03-02', '2027-03-07', '']];
+function cardInicio() {
+  const m = minHoje(), meta = metaMin(), sem = [...Array(7)].map((_, i) => { const k = dia(i - 6); return { k, m: Math.round((S.est[k] || 0) / 60) } }), mx = Math.max(meta, ...sem.map(x => x.m));
+  const ps = PASSOS.filter(p => dia() >= p[2] && dia() <= p[3] && !(marcados()[p[0]] || {}).v && !(S.foco === 'I' && p[0].endsWith('C')) && !(S.foco === 'C' && p[0].endsWith('I')));
+  return `${ps.length ? `<div class="c g avi"><h2>Próximos passos</h2>${ps.map(([id, t, , ate, url]) => `<div class="g" style="gap:6px"><p><b>${t}</b><br><span class="s">${ate === dia() ? 'Último dia hoje' : `Até ${br(ate)}, faltam ${dif(dia(), ate)} dias`}</span></p><div class="row">${url ? `<a class="btn" href="${url}" target="_blank" rel="noopener">Abrir o site</a>` : ''}${btn('feitoPasso', id, 'Já fiz', 'out')}</div></div>`).join('')}</div>` : ''}
+    <div class="c g"><div class="row bt"><h2>Meta de hoje</h2><span class="b">${m} de ${meta} min</span></div>${bar(Math.min(m, meta), meta)}
+    <div class="row nw" style="align-items:end;height:86px;gap:6px" role="img" aria-label="Minutos estudados nos últimos 7 dias">${sem.map(x => `<div class="cresce" style="text-align:center"><div style="height:${Math.max(3, x.m / mx * 56)}px;background:var(--o);opacity:${x.m >= meta ? 1 : .45};border-radius:5px 5px 0 0"></div><span class="s" style="font-size:12px">${'DSTQQSS'[new Date(x.k + 'T12:00').getDay()]}</span></div>`).join('')}</div>
+    <div class="row">${btn('ir', 'busca', 'Buscar assunto', 'out')}${btn('ir', 'meus', meusHoje().length ? `Meus cartões (${meusHoje().length})` : 'Meus cartões', 'out')}${btn('ir', 'ajuda', 'Ajuda', 'out')}</div>${botaoInstalar()}</div>`;
+}
+let convite = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); convite = e; if (V === 'inicio' || V === 'ajuda') mostra() });
+const botaoInstalar = () => convite ? `<div>${btn('instalar', '', 'Instalar no celular')}</div>` : '';
+function achar(t) {
+  const q = semAc(t).trim(); if (q.length < 3) return '<p class="s">Digite pelo menos 3 letras.</p>';
+  const l = T.filter(x => doFoco(x.id)).map(x => ({ x, p: semAc(x.t).includes(q) ? 3 : semAc(x.cad.l.join(' ') + ' ' + x.cad.m).includes(q) ? 2 : semAc([x.aula.join(' '), x.ex, ...x.q.map(y => y.p)].join(' ')).includes(q) ? 1 : 0 })).filter(y => y.p).sort((a, b) => b.p - a.p);
+  return l.length ? `<p class="s">${pl(l.length, 'assunto', 'assuntos')}</p><div class="lista">${l.slice(0, 40).map(({ x }) => `<button class="top" data-a="ir" data-v="aula-${x.id}"><span class="cresce"><span class="b">${h(x.t)}</span><br><span class="s">${area(x)} · ${pags(x)} do caderno</span></span></button>`).join('')}</div>` : '<p>Nada encontrado. Tente outra palavra.</p>';
+}
+document.addEventListener('input', e => { if (e.target.id === 'busq') { UI.q = e.target.value; $('achados').innerHTML = achar(UI.q) } });
+let falando = '';
+const calaBoca = () => { falando = ''; if (window.speechSynthesis) speechSynthesis.cancel() };
+addEventListener('hashchange', calaBoca);
+function extrasTela() {
+  if (V !== 'aula' || !window.speechSynthesis) return;
+  const g = document.querySelector('#app .aula'); if (g) g.insertAdjacentHTML('afterbegin', `<div>${btn('ouvir', ARG, falando === ARG ? 'Parar de ouvir' : 'Ouvir a aula', 'out')}</div>`);
+}
+TELAS.busca = () => `<div class="g g16 estreita">${cabeca('Buscar', 'Procure um assunto, uma lei ou uma palavra.')}<label class="f">O que você quer achar?<input type="search" id="busq" value="${h(UI.q || '')}" placeholder="Ex.: crase, quórum, porcentagem"></label><div id="achados" class="g">${achar(UI.q || '')}</div></div>`;
+TELAS.meus = () => {
+  const hj = meusHoje(), l = meusVivos(), ed = UI.ed && meus()[UI.ed] && !meus()[UI.ed].x ? meus()[UI.ed] : null, c = hj[0];
+  return `<div class="g g16 estreita">${cabeca('Meus cartões', 'Crie com as suas palavras o que você sempre erra.')}
+  ${c ? `<div class="c g"><span class="s">${pl(hj.length, 'cartão', 'cartões')} para hoje</span><p class="nota">${h(c[1].f)}</p>${UI.ver === c[0] ? `<p class="mac">${h(c[1].b)}</p><div class="row">${btn('mnota', c[0] + '|0', 'Errei', 'out cresce')}${btn('mnota', c[0] + '|1', 'Lembrei', 'btn cresce')}</div>` : `<div>${btn('mver', c[0], 'Ver a resposta')}</div>`}</div>` : ''}
+  <div class="c g"><h2>${ed ? 'Editar cartão' : 'Novo cartão'}</h2><label class="f">Pergunta<textarea id="mf" rows="2" maxlength="400">${h(ed ? ed.f : '')}</textarea></label><label class="f">Resposta<textarea id="mb" rows="3" maxlength="800">${h(ed ? ed.b : '')}</textarea></label><div class="row">${btn('msalva', '', ed ? 'Salvar mudança' : 'Adicionar cartão')}${ed ? btn('mcancela', '', 'Cancelar', 'out') : ''}</div></div>
+  ${l.length ? `<div class="c g"><h2>${pl(l.length, 'cartão criado', 'cartões criados')}</h2>${l.map(([id, k]) => `<div class="g" style="gap:6px;border-top:1px solid rgba(128,128,128,.25);padding-top:10px"><p><b>${h(k.f)}</b><br>${h(k.b)}</p><div class="row">${btn('medit', id, 'Editar', 'out')}${btn('mdel', id, 'Apagar', 'out')}</div></div>`).join('')}</div>` : ''}</div>`;
+};
+TELAS.ajuda = () => `<div class="g g16 estreita">${cabeca('Ajuda', 'Como usar o app.')}
+  ${[['Começar o dia', 'No Início, toque em Estudar agora. Siga os passos: ler, copiar no caderno e testar. O cronômetro conta sozinho.'], ['Revisões', 'O que você estuda volta em 3, 5, 7, 15 e 30 dias. No resumo do dia, baixe o arquivo da agenda para o celular avisar.'], ['Usar no PC e no celular', 'Entre com a mesma conta Google nos dois. Sem internet o app guarda no aparelho e envia depois.'], ['Backup', 'Em Ajustes e backup, toque em Salvar backup e guarde o arquivo no Drive. Para voltar, use Restaurar de um arquivo.'], ['Instalar no celular', 'No Chrome, abra o menu de três pontos e toque em Adicionar à tela inicial.'], ['Meus cartões', 'Crie, edite e apague perguntas suas. Elas voltam no dia certo, como as revisões.']].map(([t, x], i) => `<details class="c" data-d="aj${i}" ${i ? '' : 'open'}><summary>${t}</summary><p>${x}</p></details>`).join('')}
+  <div class="c g"><h2>Lembrete diário</h2><p>Um aviso no Calendário todos os dias até a prova.</p><label class="f">Horário<input type="time" id="hora" value="${S.hora || '19:00'}"></label><div>${btn('lembrete', '', 'Baixar lembrete')}</div></div>${botaoInstalar()}</div>`;
+Object.assign(AC, {
+  feitoPasso: id => { marcados()[id] = { v: 1, t: Date.now() }; salva(); mostra(); aviso('Marcado. Dá para desfazer em Ajustes.') },
+  refazPassos: () => { for (const id in marcados()) marcados()[id] = { v: 0, t: Date.now() }; salva(); mostra(); aviso('Passos reabertos.') },
+  meta: v => { S.meta = +v; salva(); mostra() },
+  ics: v => { const [k, ...n] = v.split('|'); baixaIcs(`revisao-${k}.ics`, [evento(k, '18:00', 'Revisar para o concurso', 'Lembre de cabeça, sem olhar, e depois confira no app:\n' + n.join('\n'))]) },
+  lembrete: () => { const ate = S.foco === 'I' ? PROVAS.I.data : PROVAS.C.data, hora = S.hora || '19:00', ini = dia(1); baixaIcs('lembrete-estudo.ics', [evento(ini, hora, 'Hora de estudar para o concurso', 'Abra o app Meus concursos e toque em Estudar agora.', `RRULE:FREQ=DAILY;UNTIL=${ate.replace(/-/g, '')}T235959`)]) },
+  instalar: async () => { if (!convite) return; convite.prompt(); await convite.userChoice; convite = null; mostra() },
+  ouvir: id => { if (falando === id) { calaBoca(); mostra(); return } calaBoca(); falando = id; const t = BY[id], u = new SpeechSynthesisUtterance([t.t, ...t.aula, 'Exemplo.', t.ex].join('. ').replace(/•/g, '')); u.lang = 'pt-BR'; u.rate = 1; u.onend = () => { if (falando === id) { falando = ''; if (V === 'aula') mostra() } }; speechSynthesis.speak(u); mostra() },
+  msalva: () => { const f = $('mf').value.trim(), b = $('mb').value.trim(); if (!f || !b) { aviso('Escreva a pergunta e a resposta.'); return } const id = UI.ed && meus()[UI.ed] ? UI.ed : 'm' + Date.now().toString(36), a = meus()[id] || { n: 0, d: '' }; meus()[id] = { f, b, n: a.n, d: a.d, x: 0, t: Date.now() }; UI.ed = ''; salva(); mostra(); aviso('Cartão salvo.') },
+  medit: id => { UI.ed = id; mostra(); $('mf').focus() }, mcancela: () => { UI.ed = ''; mostra() },
+  mdel: id => { if (!confirm('Apagar este cartão?')) return; meus()[id] = { f: '', b: '', n: 0, d: '', x: 1, t: Date.now() }; salva(); mostra() },
+  mver: id => { UI.ver = id; mostra() },
+  mnota: v => { const [id, ok] = v.split('|'), c = meus()[id]; if (+ok) { c.d = dia(INT[Math.min(c.n, INT.length - 1)]); c.n++ } else { c.n = 0; c.d = dia(1) } c.t = Date.now(); UI.ver = ''; salva(); mostra() }
+});
+
 /* ---------- nuvem ---------- */
 const FB = { apiKey: 'AIzaSyDIO55YRJNBz5513cVov6cXyLOM5uiB8cE', authDomain: 'meu-treino-6b5ee.firebaseapp.com', projectId: 'meu-treino-6b5ee', storageBucket: 'meu-treino-6b5ee.firebasestorage.app', messagingSenderId: '658784412242', appId: '1:658784412242:web:2c5631e66b817dbf3d358b' };
 const FBV = '13.5.1', SKEY = 'concursos-sync', SEMNUVEM = /claude|anthropic/.test(location.hostname);
 let N = { estado: SEMNUVEM ? 'fora' : 'carregando', user: null, msg: '' }, M = { uid: '', t: 0, sujo: false }, rev_ = 0, tmr = null, filaN = Promise.resolve(), ligando = false;
 try { M = Object.assign(M, JSON.parse(localStorage.getItem(SKEY))) } catch (e) { }
 const salvaM = () => { try { localStorage.setItem(SKEY, JSON.stringify(M)) } catch (e) { } };
-const CHAVES = ['q', 'rev', 'fav', 'nota', 'lido', 'fc', 'cad', 'feito', 'd', 'est', 'hist', 'zt', 'ini', 'foco', 'ritmo', 'min', 'bk'];
+const CHAVES = ['q', 'rev', 'fav', 'nota', 'lido', 'fc', 'cad', 'feito', 'd', 'est', 'hist', 'zt', 'ini', 'foco', 'ritmo', 'min', 'bk', 'meta', 'hora', 'meus', 'passos'];
 const marca = s => JSON.stringify(CHAVES.map(k => s[k]));
 let ultima = marca(S);
 window.aoSalvar = () => { const m = marca(S); if (m === ultima) return; ultima = m; rev_++; if (!M.sujo) { M.sujo = true; salvaM() } agendaNuvem(4000) };
 function agendaNuvem(ms) { if (!N.user) return; clearTimeout(tmr); tmr = setTimeout(sincronizar, ms) }
-const temDados = s => !!(Object.keys(s.q).length || Object.keys(s.cad).length || Object.keys(s.lido).length || Object.keys(s.est || {}).length || s.hist.length);
+const temDados = s => !!(Object.keys(s.q).length || Object.keys(s.cad).length || Object.keys(s.lido).length || Object.keys(s.est || {}).length || s.hist.length || Object.keys(s.meus || {}).length);
 /* junta dois aparelhos sem perder registros; "a" vence quando os dois mudaram a mesma coisa */
 function juntar(a, b) {
   if ((a.zt || 0) !== (b.zt || 0)) return (a.zt || 0) > (b.zt || 0) ? a : b;
@@ -859,7 +930,8 @@ function juntar(a, b) {
   for (const k in b.d) r.d[k] = a.d[k] ? [Math.max(a.d[k][0], b.d[k][0]), Math.max(a.d[k][1], b.d[k][1])] : b.d[k];
   r.d = { ...b.d, ...r.d }; r.est = { ...b.est }; for (const k in a.est) r.est[k] = Math.max(a.est[k], r.est[k] || 0);
   r.hist = [...new Map([...b.hist, ...a.hist].map(x => [JSON.stringify(x), x])).values()].sort((x, y) => String(y.d).localeCompare(String(x.d))).slice(0, 60);
-  r.foco = a.foco || b.foco; r.ini = a.ini || b.ini; r.run = a.run || b.run;
+  for (const k of ['meus', 'passos']) { r[k] = { ...b[k] }; for (const i in a[k]) if (!r[k][i] || a[k][i].t >= r[k][i].t) r[k][i] = a[k][i] }
+  r.meta = a.meta || b.meta; r.hora = a.hora || b.hora; r.foco = a.foco || b.foco; r.ini = a.ini || b.ini; r.run = a.run || b.run;
   return r;
 }
 function sincronizar() { return filaN = filaN.then(passo, passo) }

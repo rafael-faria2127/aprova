@@ -3,71 +3,15 @@ VERSION:2.0
 PRODID:-//estudos-jacutinga//PT
 CALSCALE:GREGORIAN
 BEGIN:VEVENT
-UID:20261227-0@estudos-jacutinga
-DTSTAMP:20261224T000000Z
-DTSTART:20261227T090000
-DTEND:20261227T091500
-SUMMARY:Concurso Jacutinga. Faltam 2 dias (29/12): começa: Inscrições 
- pela internet\, incluindo os pedidos de PcD\, condição especial e lact
- ante
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:Faltam 2 dias (29/12): começa: Inscrições pela internet\, 
- incluindo os pedidos de PcD\, condição especial e lactante
-TRIGGER:PT0M
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-UID:20261227-1@estudos-jacutinga
-DTSTAMP:20261224T000000Z
-DTSTART:20261227T090000
-DTEND:20261227T091500
-SUMMARY:Concurso Jacutinga. Faltam 2 dias (29/12): começa: Pedido de ise
- nção da taxa de inscrição
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:Faltam 2 dias (29/12): começa: Pedido de isenção da taxa d
- e inscrição
-TRIGGER:PT0M
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-UID:20261229-0@estudos-jacutinga
-DTSTAMP:20261224T000000Z
-DTSTART:20261229T090000
-DTEND:20261229T091500
-SUMMARY:Concurso Jacutinga. Hoje: começa: Inscrições pela internet\, i
- ncluindo os pedidos de PcD\, condição especial e lactante
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:Hoje: começa: Inscrições pela internet\, incluindo os pedi
- dos de PcD\, condição especial e lactante
-TRIGGER:PT0M
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-UID:20261229-1@estudos-jacutinga
-DTSTAMP:20261224T000000Z
-DTSTART:20261229T090000
-DTEND:20261229T091500
-SUMMARY:Concurso Jacutinga. Hoje: começa: Pedido de isenção da taxa de
-  inscrição
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:Hoje: começa: Pedido de isenção da taxa de inscrição
-TRIGGER:PT0M
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
 UID:20261229-2@estudos-jacutinga
 DTSTAMP:20261224T000000Z
-DTSTART:20261229T090000
-DTEND:20261229T091500
-SUMMARY:Concurso Jacutinga. Faltam 2 dias para o último dia (31/12): Ped
+DTSTART:20261228T090000
+DTEND:20261228T091500
+SUMMARY:Concurso Jacutinga. Faltam 2 dias para o último dia (30/12): Ped
  ido de isenção da taxa de inscrição
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Faltam 2 dias para o último dia (31/12): Pedido de isenção
+DESCRIPTION:Faltam 2 dias para o último dia (30/12): Pedido de isenção
   da taxa de inscrição
 TRIGGER:PT0M
 END:VALARM
@@ -75,8 +19,8 @@ END:VEVENT
 BEGIN:VEVENT
 UID:20261231-0@estudos-jacutinga
 DTSTAMP:20261224T000000Z
-DTSTART:20261231T090000
-DTEND:20261231T091500
+DTSTART:20261230T090000
+DTEND:20261230T091500
 SUMMARY:Concurso Jacutinga. Hoje é o último dia: Pedido de isenção da
   taxa de inscrição
 BEGIN:VALARM
