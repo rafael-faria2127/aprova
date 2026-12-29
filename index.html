@@ -548,7 +548,7 @@ let conc = '', conf = '', F = { a: '', t: '', st: 'todas', b: '', pg: 0, o: 'edi
 function cardConta(curto) {
   if (N.estado === 'fora') return '';
   if (N.user) return curto ? '' : `<div class="c g"><h2>Salvo na nuvem</h2><p>${h(N.user.email || 'Conectado')}</p><p class="s">${h(N.msg)}</p><div class="row">${btn('sinc', '', 'Sincronizar agora')}${btn('sair', '', 'Sair', 'out')}</div></div>`;
-  return `<div class="c g"><h2>PC e celular juntos</h2><p>Entre com o mesmo Google nos dois e o progresso fica salvo na nuvem.</p><div>${btn('entrar', '', N.estado === 'carregando' ? 'Carregando…' : 'Entrar com Google', curto ? 'out' : 'btn')}</div></div>`;
+  return `<div class="c g"><h2>PC e celular juntos</h2><p>Entre com o mesmo Google nos dois e o progresso fica salvo na nuvem.</p><div>${btn('entrar', '', N.estado === 'carregando' ? 'Carregando…' : 'Entrar com Google', curto ? 'out' : 'btn')}</div>${ajudaLogin()}</div>`;
 }
 const TELAS = {
   guia() {
@@ -912,6 +912,8 @@ Object.assign(AC, {
 
 /* ---------- nuvem ---------- */
 const FB = { apiKey: 'AIzaSyDIO55YRJNBz5513cVov6cXyLOM5uiB8cE', authDomain: 'meu-treino-6b5ee.firebaseapp.com', projectId: 'meu-treino-6b5ee', storageBucket: 'meu-treino-6b5ee.firebasestorage.app', messagingSenderId: '658784412242', appId: '1:658784412242:web:2c5631e66b817dbf3d358b' };
+/* ajuda quando a conta Google não aparece (comum em app instalado pelo Samsung Internet) */
+function ajudaLogin(){return /Android/.test(navigator.userAgent)?'<details style="margin-top:10px;font-size:14px;text-align:left"><summary>Sua conta Google não aparece?</summary><p>1. Abra o Chrome, entre em gmail.com e ative a sua conta do celular.</p><p>2. Abra este app no Chrome e toque em Entrar com Google.</p><p>3. Se funcionar, instale o app pelo Chrome.</p><p><a style="color:inherit;text-decoration:underline" href="intent://'+location.host+location.pathname+'#Intent;scheme=https;package=com.android.chrome;end">Abrir no Chrome</a></p></details>':''}
 const FBV = '13.5.1', SKEY = 'concursos-sync', SEMNUVEM = /claude|anthropic/.test(location.hostname);
 let N = { estado: SEMNUVEM ? 'fora' : 'carregando', user: null, msg: '' }, M = { uid: '', t: 0, sujo: false }, rev_ = 0, tmr = null, filaN = Promise.resolve(), ligando = false;
 try { M = Object.assign(M, JSON.parse(localStorage.getItem(SKEY))) } catch (e) { }
@@ -979,7 +981,7 @@ async function ligarNuvem() {
 }
 AC.entrar = () => {
   if (N.estado !== 'pronto') { aviso('Sem conexão com o login. Verifique a internet.'); ligarNuvem(); return }
-  firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e => { if (['auth/popup-closed-by-user', 'auth/cancelled-popup-request'].includes(e.code)) return; aviso(e.code === 'auth/popup-blocked' ? 'O navegador bloqueou a janela de login. Libere pop-ups para este site.' : 'Não foi possível entrar (' + (e.code || e.message) + ').') });
+  firebase.auth().signInWithPopup((()=>{const g=new firebase.auth.GoogleAuthProvider();g.setCustomParameters({prompt:'select_account'});return g})()).catch(e => { if (['auth/popup-closed-by-user', 'auth/cancelled-popup-request'].includes(e.code)) return; aviso(e.code === 'auth/popup-blocked' ? 'O navegador bloqueou a janela de login. Libere pop-ups para este site.' : 'Não foi possível entrar (' + (e.code || e.message) + ').') });
 };
 AC.sinc = () => { N.msg = 'Sincronizando…'; mostra(); sincronizar() };
 AC.sair = async () => { await sincronizar(); if (M.sujo) { aviso('Ainda há dados não enviados. Conecte à internet e tente de novo.'); return } await firebase.auth().signOut(); N.user = null; mostra(); aviso('Você saiu. O progresso continua neste aparelho.') };
