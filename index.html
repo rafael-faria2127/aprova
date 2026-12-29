@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Meus concursos</title>
+<title>Aprova</title>
 <meta name="claude:search" content="App de estudos que junta IBGE Recenseador e Câmara de Jacutinga: aulas marcadas por concurso, questões comentadas, simulados separados, revisão e plano.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#C2410C">
@@ -499,7 +499,7 @@ const escIcs = x => String(x).replace(/\\/g, '\\\\').replace(/\n/g, '\\n').repla
 const evento = (k, hora, titulo, desc, regra = '') => ['BEGIN:VEVENT', `UID:${k}-${hora.replace(':', '')}-${titulo.length}@meusconcursos`, `DTSTAMP:${k.replace(/-/g, '')}T000000Z`, `DTSTART:${k.replace(/-/g, '')}T${hora.replace(':', '')}00`, 'DURATION:PT20M', regra, `SUMMARY:${escIcs(titulo)}`, `DESCRIPTION:${escIcs(desc)}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:PT0M', `DESCRIPTION:${escIcs(titulo)}`, 'END:VALARM', 'END:VEVENT'].filter(Boolean).join('\r\n');
 function baixaIcs(nome, eventos) {
   if (/claude|anthropic/.test(location.hostname)) { aviso('Na prévia não dá para baixar. No site publicado funciona.'); return }
-  const u = URL.createObjectURL(new Blob([['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Meus concursos//PT', ...eventos, 'END:VCALENDAR'].join('\r\n')], { type: 'text/calendar' })), a = document.createElement('a');
+  const u = URL.createObjectURL(new Blob([['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Aprova//PT', ...eventos, 'END:VCALENDAR'].join('\r\n')], { type: 'text/calendar' })), a = document.createElement('a');
   a.href = u; a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1e3); aviso('Abra o arquivo baixado e salve no Calendário.');
 }
 const agendar = id => { if (!S.cad[id]) S.cad[id] = [0, dia(INT[0])]; S.lido[id] = 1 };
@@ -900,7 +900,7 @@ Object.assign(AC, {
   refazPassos: () => { for (const id in marcados()) marcados()[id] = { v: 0, t: Date.now() }; salva(); mostra(); aviso('Passos reabertos.') },
   meta: v => { S.meta = +v; salva(); mostra() },
   ics: v => { const [k, ...n] = v.split('|'); baixaIcs(`revisao-${k}.ics`, [evento(k, '18:00', 'Revisar para o concurso', 'Lembre de cabeça, sem olhar, e depois confira no app:\n' + n.join('\n'))]) },
-  lembrete: () => { const ate = S.foco === 'I' ? PROVAS.I.data : PROVAS.C.data, hora = S.hora || '19:00', ini = dia(1); baixaIcs('lembrete-estudo.ics', [evento(ini, hora, 'Hora de estudar para o concurso', 'Abra o app Meus concursos e toque em Estudar agora.', `RRULE:FREQ=DAILY;UNTIL=${ate.replace(/-/g, '')}T235959`)]) },
+  lembrete: () => { const ate = S.foco === 'I' ? PROVAS.I.data : PROVAS.C.data, hora = S.hora || '19:00', ini = dia(1); baixaIcs('lembrete-estudo.ics', [evento(ini, hora, 'Hora de estudar para o concurso', 'Abra o app Aprova e toque em Estudar agora.', `RRULE:FREQ=DAILY;UNTIL=${ate.replace(/-/g, '')}T235959`)]) },
   instalar: async () => { if (!convite) return; convite.prompt(); await convite.userChoice; convite = null; mostra() },
   ouvir: id => { if (falando === id) { calaBoca(); mostra(); return } calaBoca(); falando = id; const t = BY[id], u = new SpeechSynthesisUtterance([t.t, ...t.aula, 'Exemplo.', t.ex].join('. ').replace(/•/g, '')); u.lang = 'pt-BR'; u.rate = 1; u.onend = () => { if (falando === id) { falando = ''; if (V === 'aula') mostra() } }; speechSynthesis.speak(u); mostra() },
   msalva: () => { const f = $('mf').value.trim(), b = $('mb').value.trim(); if (!f || !b) { aviso('Escreva a pergunta e a resposta.'); return } const id = UI.ed && meus()[UI.ed] ? UI.ed : 'm' + Date.now().toString(36), a = meus()[id] || { n: 0, d: '' }; meus()[id] = { f, b, n: a.n, d: a.d, x: 0, t: Date.now() }; UI.ed = ''; salva(); mostra(); aviso('Cartão salvo.') },
