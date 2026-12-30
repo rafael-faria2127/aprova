@@ -325,7 +325,7 @@ const WEB = /^https?:$/.test(location.protocol) && !/claude|anthropic/.test(loca
 
 /* ---------- progresso ---------- */
 const TEMPOS = [[30, '30 min'], [60, '1 h'], [90, '1h30'], [120, '2 h'], [180, '3 h'], [240, '4 h']];
-const KEY = 'jacutinga-app-v2', NOVO = () => ({ est: {}, q: {}, rev: {}, fav: {}, nota: {}, lido: {}, d: {}, hist: [], fc: {}, cad: {}, sc: {}, modo: '', feito: {}, last: null, run: null, plano: null, tema: '', fonte: 1 });
+const KEY = 'jacutinga-app-v2', NOVO = () => ({ est: {}, q: {}, rev: {}, fav: {}, nota: {}, lido: {}, d: {}, hist: [], fc: {}, cad: {}, sc: {}, modo: '', adi: {}, log: {}, feito: {}, last: null, run: null, plano: null, tema: '', fonte: 1 });
 let S = NOVO(), guardou = true;
 const obj = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {};
 /* aceita só o que faz sentido: serve para o que está salvo, para o app antigo e para um backup colado */
@@ -339,8 +339,13 @@ function limpa(s) {
   const tp = obj(s.tempo); if (TEMPOS.some(t => t[0] === tp.m)) n.tempo = data(tp.k) && Array.isArray(tp.ids) ? { k: tp.k, m: tp.m, ids: tp.ids.filter(k => Object.hasOwn(BY, k)), sim: ['I', 'C'].includes(tp.sim) ? tp.sim : '', reta: !!tp.reta, rev: Array.isArray(tp.rev) ? tp.rev.filter(k => Object.hasOwn(BY, k)) : [], ar: AREAS.includes(tp.ar) ? tp.ar : '' } : { m: tp.m };
   const gu = obj(s.guia); if (data(gu.k) && Number.isInteger(gu.i) && gu.i >= 0 && Number.isFinite(gu.fim)) n.guia = { k: gu.k, m: +gu.m, i: gu.i, fim: gu.fim };
   n.est = ok(s.est, data, x => Number.isFinite(x) && x >= 0);
-  const cr = obj(s.crono); if (data(cr.k) && Number.isFinite(cr.acc) && Array.isArray(cr.q0)) n.crono = { k: cr.k, m: +cr.m, acc: cr.acc, ini: +cr.ini || 0, marca: +cr.marca || 0, p: obj(cr.p), feitos: +cr.feitos || 0, fim: cr.fim ? 1 : 0, somado: +cr.somado || 0, q0: cr.q0 };
+  const lc = v => { const cr = obj(v); return data(cr.k) && Number.isFinite(cr.acc) && Array.isArray(cr.q0) ? { k: cr.k, m: +cr.m, acc: cr.acc, ini: +cr.ini || 0, marca: +cr.marca || 0, p: obj(cr.p), feitos: +cr.feitos || 0, fim: cr.fim ? 1 : 0, somado: +cr.somado || 0, q0: cr.q0, plan: +cr.plan || 0 } : null };
+  if (lc(s.crono)) n.crono = lc(s.crono); const gd = obj(s.guarda); if (lc(gd.crono)) n.guarda = { crono: lc(gd.crono), guia: gd.guia && typeof gd.guia === 'object' ? gd.guia : null };
   n.foco = ['I', 'C'].includes(s.foco) ? s.foco : ''; n.modo = ['dia', 'mix'].includes(s.modo) ? s.modo : '';
+  const soIds = l => Array.isArray(l) ? l.filter(k => Object.hasOwn(BY, k)) : [];
+  n.log = {}; for (const [k, l] of Object.entries(obj(s.log))) if (data(k)) n.log[k] = soIds(l);
+  n.adi = {}; for (const [k, x] of Object.entries(obj(s.adi))) if (data(k) && x && data(x.em)) n.adi[k] = { ids: soIds(x.ids), em: x.em, r: x.r ? 1 : 0 };
+  const ex = obj(s.extra); if (data(ex.k) && soIds(ex.ids).length) n.extra = { k: ex.k, d: String(ex.d), ids: soIds(ex.ids) };
   const ul = obj(s.ult); if (data(ul.k)) n.ult = { k: ul.k, ar: AREAS.includes(ul.ar) ? ul.ar : '', ant: AREAS.includes(ul.ant) ? ul.ant : '' }; n.ini = s.ini ? 1 : 0; n.zt = +s.zt || 0; n.meta = +s.meta || 0; n.hora = /^\d\d:\d\d$/.test(s.hora) ? s.hora : ''; n.meus = {}; n.passos = {};
   for (const [k, c] of Object.entries(s.meus && typeof s.meus === 'object' ? s.meus : {})) if (c && typeof c.f === 'string' && typeof c.b === 'string') n.meus[k] = { f: c.f, b: c.b, n: +c.n || 0, d: String(c.d || ''), x: c.x ? 1 : 0, t: +c.t || 0 };
   for (const [k, c] of Object.entries(s.passos && typeof s.passos === 'object' ? s.passos : {})) if (c) n.passos[k] = { v: c.v ? 1 : 0, t: +c.t || 0 }; n.ritmo = ['d', 'r'].includes(s.ritmo) ? s.ritmo : 'n'; n.min = +s.min || 0; n.bk = data(s.bk) ? s.bk : '';
@@ -364,7 +369,7 @@ const somaA = a => T.filter(t => area(t) === a).reduce((s, t) => (s.n += EST[t.i
 const sequencia = () => { let n = 0; for (let i = S.d[dia()] ? 0 : -1; S.d[dia(i)]; i--) n++; return n };
 
 /* ---------- ícones (desenho próprio) ---------- */
-const IC = { hoje: 'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4', caderno: 'M6 3h13v18H6zM3 7h5M3 12h5M3 17h5M11 8h5M11 12h5', inicio: 'M3 11 12 4l9 7v9h-6v-6H9v6H3z', materias: 'M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z', questoes: 'M5 4h14v16H5zM8.500 9h7M8.500 13h7M8.500 17h4', simulado: 'M12 8v5l3 2M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16M9 2h6', revisao: 'M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5', cartoes: 'M7 7h13v11H7zM4 15V4h12', plano: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', desempenho: 'M4 20h16M7 16v-5M12 16V6M17 16v-8', edital: 'M6 3h9l4 4v14H6zM9 12l2 2 4-4', cargo: 'M4 9 12 4l8 5M5 20h14M7 10v7M12 10v7M17 10v7', datas: 'M12 3a5 5 0 0 1 5 5c0 5 2 6 2 6H5s2-1 2-6a5 5 0 0 1 5-5M10 18a2 2 0 0 0 4 0', ajustes: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4', mais: 'M5 12h.01M12 12h.01M19 12h.01', ok: 'M5 12l5 5 9-10', corta: 'M6 6l14 12M6 18 20 6M6 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4M6 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4', fav: 'M6 4h12v17l-6-4-6 4z' };
+const IC = { feitas: 'M5 4h14v16H5zM8 10l2 2 4-4M8 16h8', hoje: 'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4', caderno: 'M6 3h13v18H6zM3 7h5M3 12h5M3 17h5M11 8h5M11 12h5', inicio: 'M3 11 12 4l9 7v9h-6v-6H9v6H3z', materias: 'M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z', questoes: 'M5 4h14v16H5zM8.500 9h7M8.500 13h7M8.500 17h4', simulado: 'M12 8v5l3 2M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16M9 2h6', revisao: 'M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5', cartoes: 'M7 7h13v11H7zM4 15V4h12', plano: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', desempenho: 'M4 20h16M7 16v-5M12 16V6M17 16v-8', edital: 'M6 3h9l4 4v14H6zM9 12l2 2 4-4', cargo: 'M4 9 12 4l8 5M5 20h14M7 10v7M12 10v7M17 10v7', datas: 'M12 3a5 5 0 0 1 5 5c0 5 2 6 2 6H5s2-1 2-6a5 5 0 0 1 5-5M10 18a2 2 0 0 0 4 0', ajustes: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4', mais: 'M5 12h.01M12 12h.01M19 12h.01', ok: 'M5 12l5 5 9-10', corta: 'M6 6l14 12M6 18 20 6M6 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4M6 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4', fav: 'M6 4h12v17l-6-4-6 4z' };
 const ic = (n, x = '') => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true" ${n === 'mais' ? 'style="stroke-width:4"' : x}><path d="${IC[n]}"/></svg>`;
 const LOGO = '<svg aria-hidden="true" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#C2410C"/><path d="M128 262l84 84 172-178" fill="none" stroke="#FFF9F4" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/><path d="M128 410h256" stroke="#FFD9BF" stroke-width="34" stroke-linecap="round"/></svg>';
 const btn = (a, v, txt, cls = 'btn', extra = '') => `<button class="${cls}" data-a="${a}" data-v="${h(v)}" ${extra}>${txt}</button>`;
@@ -372,13 +377,13 @@ const bar = (a, b, m = '') => `<div class="bar ${m}"><i style="width:${pct(a, b)
 const tagM = t => `<span class="tag m ${area(t)}">${area(t)}</span>${selo(t)}`;
 
 /* ---------- navegação ---------- */
-const MENU = [['inicio', 'Início'], ['hoje', 'Hoje'], ['materias', 'Aulas'], ['caderno', 'Caderno'], ['questoes', 'Questões'], ['simulado', 'Simulado'], ['revisao', 'Revisão'], ['cartoes', 'Cartões'], ['plano', 'Plano de estudos'], ['desempenho', 'Desempenho'], ['edital', 'Edital por item'], ['cargo', 'No cargo'], ['datas', 'Datas e regras'], ['ajustes', 'Ajustes e backup']];
+const MENU = [['inicio', 'Início'], ['hoje', 'Hoje'], ['materias', 'Aulas'], ['caderno', 'Caderno'], ['questoes', 'Questões'], ['feitas', 'Já feitas'], ['simulado', 'Simulado'], ['revisao', 'Revisão'], ['cartoes', 'Cartões'], ['plano', 'Plano de estudos'], ['desempenho', 'Desempenho'], ['edital', 'Edital por item'], ['cargo', 'No cargo'], ['datas', 'Datas e regras'], ['ajustes', 'Ajustes e backup']];
 let V = 'inicio', ARG = '';
 const vai = (v, a = '') => { const x = '#' + v + (a ? '-' + a : ''); if (location.hash === x) mostra(1); else location.hash = x };
 function rota() { const m = decodeURIComponent(location.hash.slice(1)).match(/^([a-z]+)(?:-(.+))?$/) || [], ok = m[1] && Object.hasOwn(TELAS, m[1]) && (m[1] !== 'aula' || Object.hasOwn(BY, m[2] || '')) && (m[1] !== 'caderno' || !m[2] || Object.hasOwn(BY, m[2])); V = ok ? m[1] : 'inicio'; ARG = ok ? m[2] || '' : ''; mostra(1) }
 function menu() {
   const at = { guia: 'hoje', aula: 'materias', treino: S.run && S.run.m === 'simulado' ? 'simulado' : 'questoes', resultado: 'desempenho' }[V] || V, r = vencidas().length, cv = cadVenc().length;
-  $('lado').innerHTML = `<div class="logo">${LOGO}<span>Meus<br>concursos</span></div>` + MENU.map(([v, l], i) => (i === 8 || i === 10 ? '<hr>' : '') + `<button data-a="ir" data-v="${v}" ${v === at ? 'aria-current="page"' : ''}>${ic(v)}${l}${v === 'revisao' && r ? `<span class="n">${r}</span>` : ''}${v === 'caderno' && cv ? `<span class="n">${cv}</span>` : ''}</button>`).join('');
+  $('lado').innerHTML = `<div class="logo">${LOGO}<span>Meus<br>concursos</span></div>` + MENU.map(([v, l], i) => (i === 9 || i === 11 ? '<hr>' : '') + `<button data-a="ir" data-v="${v}" ${v === at ? 'aria-current="page"' : ''}>${ic(v)}${l}${v === 'revisao' && r ? `<span class="n">${r}</span>` : ''}${v === 'caderno' && cv ? `<span class="n">${cv}</span>` : ''}</button>`).join('');
   const b = ['inicio', 'hoje', 'materias', 'questoes']; $('baixo').innerHTML = [...b.map(v => [v, MENU.find(m => m[0] === v)[1]]), ['mais', 'Mais']].map(([v, l]) => `<button data-a="ir" data-v="${v}" ${v === at || (v === 'mais' && !b.includes(at)) ? 'aria-current="page"' : ''}>${ic(v)}${l}</button>`).join('');
 }
 let tick = 0;
@@ -498,7 +503,8 @@ const tCopiar = id => { const c = BY[id].cad; return Math.min(S.ritmo === 'd' ? 
 const custo = id => tCopiar(id) + 12;
 const escolheRitmo = () => `<div class="row">${[['d', 'Escrevo devagar'], ['n', 'Normal'], ['r', 'Rápido']].map(([v, l]) => btn('ritmo', v, l, 'chip', `aria-pressed="${(S.ritmo || 'n') === v}"`)).join('')}</div>`;
 function passos() {
-  const out = [];
+  const out = [], ex = extraHoje();
+  if (ex) { for (const id of ex.ids) out.push({ tipo: 'ler', id, min: 6 }, { tipo: 'copiar', id, min: tCopiar(id) }, { tipo: 'testar', id, min: 6 }); return out }
   for (const b of blocos()) {
     if (b.ids) {
       let resta = b.min;
@@ -545,7 +551,9 @@ function baixaIcs(nome, eventos) {
   const u = URL.createObjectURL(new Blob([['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Aprova//PT', ...eventos, 'END:VCALENDAR'].join('\r\n')], { type: 'text/calendar' })), a = document.createElement('a');
   a.href = u; a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1e3); aviso('Abra o arquivo baixado e salve no Calendário.');
 }
-const agendar = id => { if (!S.cad[id]) S.cad[id] = [0, dia(INT[0])]; if (S.sc[id]) S.sc[id] = 0; S.lido[id] = 1 };
+const agendar = id => { if (!S.cad[id]) S.cad[id] = [0, dia(INT[0])]; if (S.sc[id]) S.sc[id] = 0; S.lido[id] = 1; logar(id) };
+const logar = id => { const l = S.log[dia()] = S.log[dia()] || []; if (!l.includes(id)) l.push(id) };
+const extraHoje = () => S.extra && S.extra.k === dia() ? S.extra : null;
 function encerra() {
   const c = cronoHoje(); if (!c || c.fim) return;
   marcaPasso(); c.acc = decorrido(); c.ini = 0; c.fim = 1; S.est[c.k] = (S.est[c.k] || 0) + Math.round((c.acc - (c.somado || 0)) / 1000); c.somado = c.acc; salva();
@@ -556,10 +564,10 @@ function resumo(p) {
   const feitos = p.slice(0, c.feitos), ids = [...new Set(feitos.filter(y => y.tipo === 'copiar').map(y => y.id))], rev = [...new Set([...feitos.filter(y => y.tipo === 'revisar').map(y => y.id), ...(sessao().rev || [])])].filter(id => S.cad[id] && S.cad[id][1] > c.k);
   const datas = {}; ids.forEach(id => previstas(BY[id]).forEach(k => (datas[k] = datas[k] || []).push(BY[id].t)));
   rev.forEach(id => { const k = S.cad[id][1]; if (k <= provaDe(BY[id])) (datas[k] = datas[k] || []).push(BY[id].t) });
-  const semana = [...Array(7)].reduce((s, _, i) => s + (S.est[dia(-i)] || 0), 0) * 1000, plan = c.m * 6e4, dif_ = Math.round((c.acc - plan) / 6e4);
+  const semana = [...Array(7)].reduce((s, _, i) => s + (S.est[dia(-i)] || 0), 0) * 1000, plan = (c.plan || c.m) * 6e4, dif_ = Math.round((c.acc - plan) / 6e4);
   const lista = (l, extra) => l.length ? `<ul>${l.map(id => `<li>${h(BY[id].t)}${extra ? extra(id) : ''}</li>`).join('')}</ul>` : '<p class="s">Nenhum nesta sessão.</p>';
   return `<div class="g g16 estreita">${cabeca('Resumo do estudo de hoje', br(c.k))}
-  <div class="c g"><p class="nota" style="text-align:center">${hms(c.acc)}</p><p style="text-align:center">de tempo estudado. Planejado: ${c.m} min${dif_ ? `, ${Math.abs(dif_)} min ${dif_ > 0 ? 'a mais' : 'a menos'}` : ''}.</p><p class="s">Passos concluídos: ${c.feitos} de ${p.length}. Questões: ${qn}${qn ? `, ${pct(qok, qn)}% de acerto` : ''}. Nos últimos 7 dias: ${hms(semana)}.</p></div>
+  <div class="c g"><p class="nota" style="text-align:center">${hms(c.acc)}</p><p style="text-align:center">de tempo estudado. Planejado: ${c.plan || c.m} min${dif_ ? `, ${Math.abs(dif_)} min ${dif_ > 0 ? 'a mais' : 'a menos'}` : ''}.</p><p class="s">Passos concluídos: ${c.feitos} de ${p.length}. Questões: ${qn}${qn ? `, ${pct(qok, qn)}% de acerto` : ''}. Nos últimos 7 dias: ${hms(semana)}.</p></div>
   <div class="c g"><h2>Assuntos novos</h2>${lista(ids, id => ` <span class="s">revisar em ${br(S.cad[id] ? S.cad[id][1] : dia(INT[0]))}</span>`)}<h2>Revisados</h2>${lista(rev, id => S.cad[id] ? ` <span class="s">próxima em ${br(S.cad[id][1])}</span>` : '')}</div>
   ${Object.keys(datas).length ? `<div class="c g"><h2>Avisos no celular</h2><p>Toque em cada data, abra o arquivo baixado e salve no Calendário. É ele que vai te avisar, às 18h.</p><div class="row">${Object.keys(datas).sort().map(k => btn('ics', [k, ...datas[k]].join('|'), br(k), 'out')).join('')}</div></div>` : ''}
   <div class="row">${c.feitos < p.length ? btn('retoma', '', 'Retomar o plano') : ''}${btn('ir', 'hoje', 'Voltar para Hoje', 'out')}</div></div>`;
@@ -594,6 +602,19 @@ function cardConta(curto) {
   return `<div class="c g"><h2>PC e celular juntos</h2><p>Entre com o mesmo Google nos dois e o progresso fica salvo na nuvem.</p><div>${btn('entrar', '', N.estado === 'carregando' ? 'Carregando…' : 'Entrar com Google', curto ? 'out' : 'btn')}</div>${ajudaLogin()}</div>`;
 }
 const TELAS = {
+  rever() {
+    const ids = idsRever(ARG || 'l');
+    if (!ids.length) return `<div class="g g16">${cabeca('Resumos e questões')}<p>Nada estudado para rever aqui.</p><div>${btn('ir', 'hoje', 'Ir para Hoje')}</div></div>`;
+    return `<div class="g g16 estreita">${cabeca('Resumos e questões', `${pl(ids.length, 'assunto', 'assuntos')} de ${br(ARG.slice(1))}`)}${ids.map(i => { const t = BY[i]; return `<div class="c g ${area(t)}"><h2>${h(t.t)}</h2><ul>${t.cad.l.map(l => `<li>${h(l)}</li>`).join('')}</ul><p><b>Macete:</b> ${h(t.cad.m)}</p><div>${btn('testa', i, `Responder ${t.q.length} questões`, 'out')}</div></div>` }).join('')}<div class="row">${btn('qrever', ARG, 'Todas as questões destes assuntos')}${btn('repete', ARG, 'Estudar de novo', 'out')}</div></div>`
+  },
+  feitas() {
+    const todas = Object.keys(S.q).filter(existe), l = jaFeitas(), chip = (a, v, t, on) => btn(a, v, t, 'chip', `aria-pressed="${on}"`);
+    if (!todas.length) return `<div class="g g16">${cabeca('Questões feitas')}<p>As questões que você responder aparecem aqui.</p><div>${btn('ir', 'questoes', 'Responder questões')}</div></div>`;
+    return `<div class="g g16">${cabeca('Questões feitas', `${pl(todas.length, 'questão respondida', 'questões respondidas')}, ${pct(todas.filter(q => S.q[q]).length, todas.length)}% de acerto na última tentativa.`)}${pend()}
+    <div class="c g"><div class="row">${[['', 'Todas as matérias'], ...AREAS.map(a => [a, a])].map(([v, t]) => chip('fma', v, t, FE.a === v)).join('')}</div><div class="row">${[['', 'Certas e erradas'], ['0', 'Só as que errei'], ['1', 'Só as que acertei']].map(([v, t]) => chip('fsit', v, t, FE.s === v)).join('')}</div></div>
+    <div class="c g avi"><h2>Criar prova só com as já feitas</h2><p>${l.length ? `${pl(l.length, 'questão', 'questões')} nesse filtro. 3 minutos por questão, correção no final.` : 'Nenhuma questão nesse filtro.'}</p>${l.length ? `<div class="row">${[10, 20, 40].filter(n => n < l.length).map(n => btn('provaf', String(n), `${n} questões`)).join('')}${btn('provaf', 'todas', `Todas (${l.length})`, 'out')}${btn('treinof', '', 'Treino com correção na hora', 'out')}</div>` : ''}</div>
+    <div class="c">${l.slice(0, FE.n).map(q => `<button class="item" data-a="umaq" data-v="${h(q)}"><span class="cresce"><span class="b">${h(getQ(q).p)}</span><br><span class="s">${h(BY[tid(q)].t)}</span></span><span class="tag" style="color:var(--${S.q[q] ? 'ok' : 'no'})">${S.q[q] ? 'Acertei' : 'Errei'}</span></button>`).join('')}</div>${l.length > FE.n ? `<div>${btn('fmais', '', 'Ver mais', 'out')}</div>` : ''}</div>`
+  },
   guia() {
     const p = passos(), g = S.guia, cr = cronoHoje();
     if (cr && cr.fim) return resumo(p);
@@ -605,7 +626,7 @@ const TELAS = {
     else if (x.tipo === 'copiar') { titulo = 'Copie no caderno'; corpo = `<p>Copie na <b>${pags(t)}</b>, sem pressa. Se o tempo acabar, termine antes de avançar.</p><div class="papel"><h2>${h(t.t)}</h2><ul>${t.cad.l.map(l => `<li>${h(l)}</li>`).join('')}</ul><p class="mac"><b>Macete:</b> ${h(t.cad.m)}</p></div><p class="s">Seu ritmo de escrita:</p>${escolheRitmo()}` }
     else if (x.tipo === 'testar') { titulo = 'Feche o caderno e teste'; corpo = `<p>Responda de cabeça:</p><ul>${t.cad.r.map(r => `<li>${h(r[0])}</li>`).join('')}</ul><details class="c" data-d="gr"><summary>Conferir respostas</summary><ul>${t.cad.r.map(r => `<li>${h(r[1])}</li>`).join('')}</ul></details><p>Depois resolva as questões do assunto.</p><div>${btn('testa', t.id, `Resolver ${t.q.length} questões`, 'out')}</div>` }
     else { titulo = x.t; corpo = `<p>${x.d}</p>${x.b ? `<div class="row">${x.b}</div>` : ''}` }
-    return `<div class="g g16 estreita ${t ? area(t) : ''}">${cabeca('Estudo guiado', `Passo ${g.i + 1} de ${p.length} · faltam ${resto} min do roteiro`)}${bar(g.i, p.length)}
+    return `<div class="g g16 estreita ${t ? area(t) : ''}">${cabeca(extraHoje() ? 'Estudo extra' : 'Estudo guiado', `Passo ${g.i + 1} de ${p.length} · faltam ${resto} min do roteiro`)}${bar(g.i, p.length)}
     <div class="c row bt nw"><div><span class="s">Tempo estudando</span><br><b class="crono" style="font-size:30px">${hms(decorrido())}</b></div>${btn('pausa', '', cr && cr.ini ? 'Pausar' : 'Continuar', 'out')}</div>
     <section class="c g"><div class="row bt nw"><h2>${titulo}</h2><span class="tag">${x.min} min</span></div>${t ? `<p><b>${h(t.t)}</b> ${selo(t)}</p>` : ''}<p class="s" style="text-align:center">Tempo deste passo</p><p class="nota" id="gt" style="text-align:center"></p><div class="row" style="justify-content:center">${btn('mais2', '', '+ 2 minutos', 'out')}</div>${corpo}</section>
     <div class="row bt nw">${btn('passo', String(g.i - 1), 'Voltar', 'out', g.i ? '' : 'disabled')}${btn('passo', String(g.i + 1), g.i === p.length - 1 ? 'Concluir' : 'Feito, próximo')}</div><div>${btn('encerra', '', 'Encerrar por hoje e ver o resumo', 'lk')}</div></div>`
@@ -617,11 +638,13 @@ const TELAS = {
     const aviso1 = f !== 1 && f !== 4 ? '' : fora ? `Nesse ritmo, ${pl(fora, 'assunto', 'assuntos')} ${meta} ${fora === 1 ? 'fica' : 'ficam'} de fora. Veja o Plano de estudos.` : `Nesse ritmo você vê tudo ${meta}.`;
     const onde = FASES.find(x => x[0] === f);
     return `<div class="g g16">${cabeca('Hoje', `${SEM[dt(hj).getDay()][0].toUpperCase() + SEM[dt(hj).getDay()].slice(1)}, ${br(hj)}${onde ? ' · ' + onde[2] : ''}`)}
+    ${cartaoChegou()}
     ${cartaoModo()}
-    <div class="c g"><h2>Quanto tempo você tem hoje?</h2><div class="row">${TEMPOS.map(([v, l]) => btn('tempo', String(v), l, 'chip', `aria-pressed="${t.m === v}"`)).join('')}</div>${aviso1 ? `<p class="s">${aviso1}</p>` : ''}${bl.length && f !== 3 && f < 6 ? `<div>${btn('guiar', '', S.guia && S.guia.k === hj && S.guia.m === t.m && S.guia.i < passos().length ? 'Continuar o estudo guiado' : 'Começar o estudo guiado')}</div>` : ''}</div>
+    <div class="c g"><h2>Quanto tempo você tem hoje?</h2><div class="row">${TEMPOS.map(([v, l]) => btn('tempo', String(v), l, 'chip', `aria-pressed="${t.m === v}"`)).join('')}</div>${aviso1 ? `<p class="s">${aviso1}</p>` : ''}${bl.length && f !== 3 && f < 6 ? `<div>${btn('guiar', '', !S.extra && S.guia && S.guia.k === hj && S.guia.m === t.m && S.guia.i < passos().length ? 'Continuar o estudo guiado' : 'Começar o estudo guiado')}</div>` : ''}</div>
     ${cadVenc().length ? `<div class="c g avi"><h2>Revisão espaçada: ${pl(cadVenc().length, 'assunto', 'assuntos')} hoje</h2><div class="row">${cadVenc().map(i => btn('lemb', i, h(BY[i].t), 'chip')).join('')}</div></div>` : ''}
     ${prazos.length ? `<div class="c g avi"><h2>Prazo aberto hoje</h2>${prazos.map(e => `<p><b>${quando(e)}</b> ${e[2]}</p>`).join('')}</div>` : ''}
     ${f === 3 || f === 6 ? '<div class="c g avi"><h2>Dia de prova</h2><p>Sem estudo pesado. Leve documento original e caneta. Boa prova!</p></div>' : f === 7 ? '<div class="c"><p>As duas provas já passaram.</p></div>' : bl.map((b, i) => `<section class="c g"><div class="row bt nw"><h2>${i + 1}. ${b.t}</h2><span class="tag">${b.min} min</span></div><p>${b.d}</p>${b.ids ? `<div>${b.ids.map(tarefa).join('')}</div>` : ''}${b.b ? `<div class="row">${b.b}</div>` : ''}</section>`).join('')}
+    ${f === 3 || f >= 6 ? '' : cartaoDeNovo(p)}
     <div class="c g"><h2>Cronograma até as provas</h2>${FASES.map(([n, q, nome, como]) => `<div style="${f > n && !(f === 3 && n === 4) ? 'opacity:.55' : ''}"><h3>${q}: ${nome}${f === n ? ' <span class="tag">agora</span>' : ''}</h3><p class="s">${como}</p></div>`).join('')}<p class="s"><b>31/01</b> prova do IBGE. <b>07/03</b> prova da Câmara.</p><div>${btn('ir', 'plano', 'Ver dia por dia', 'out')}</div></div></div>`
   },
   inicio() {
@@ -631,9 +654,9 @@ const TELAS = {
     <div>${btn('pronto', '', 'Criar meu plano', 'btn grande')}</div>${cardConta(true)}</div>`;
     const t = sessao(), c = cronoHoje(), x = S.d[dia()] || [0, 0], sq = sequencia(), v = vencidas().length, cv = cadVenc().length;
     const feitoHoje = (S.est[dia()] || 0) * 1000, prox = EDITAL.filter(e => !passou(e)).sort((a, b) => a[0].localeCompare(b[0]))[0], tem = blocos().length && ![3, 6, 7].includes(fase(dia()));
-    const rot = c && c.fim ? 'Ver o resumo de hoje' : c ? 'Continuar o estudo' : `Estudar agora · ${TEMPOS.find(y => y[0] === t.m)[1]}`;
+    const rot = S.extra ? 'Estudar o plano de hoje' : c && c.fim ? 'Ver o resumo de hoje' : c ? 'Continuar o estudo' : `Estudar agora · ${TEMPOS.find(y => y[0] === t.m)[1]}`;
     const semBk = Object.keys(S.q).length >= 20 && (!S.bk || dif(S.bk, dia()) >= 7);
-    return `<div class="g g16 estreita">${veio ? `<div class="c avi">Trouxe do app anterior ${pl(veio, 'resposta', 'respostas')}. Seus erros já estão na Revisão.</div>` : ''}${guardou ? '' : '<div class="c avi">Este navegador não está guardando o progresso. Salve um backup em Ajustes antes de sair.</div>'}${pend()}
+    return `<div class="g g16 estreita">${veio ? `<div class="c avi">Trouxe do app anterior ${pl(veio, 'resposta', 'respostas')}. Seus erros já estão na Revisão.</div>` : ''}${guardou ? '' : '<div class="c avi">Este navegador não está guardando o progresso. Salve um backup em Ajustes antes de sair.</div>'}${pend()}${cartaoChegou()}
     <section class="hero">${provasFoco().map(k => { const p = PROVAS[k], d = dif(dia(), p.data); return `<div class="g"><h2>${k === 'I' ? 'IBGE' : 'Câmara'}</h2><div class="dias"><b>${d > 0 ? d : d === 0 ? 'Hoje' : 'Fim'}</b><span>${d > 0 ? 'dias até<br>' + br(p.data) : d === 0 ? 'é a prova' : 'prova feita'}</span></div></div>` }).join('')}</section>
     ${tem ? `<div class="g" style="gap:8px">${btn('guiar', '', rot, 'btn grande')}<div class="row" style="justify-content:center">${btn('ir', 'hoje', 'Ver o roteiro ou mudar o tempo', 'lk')}</div></div>` : `<div>${btn('ir', 'hoje', 'Ver o dia', 'btn grande')}</div>`}
     <p class="s" style="text-align:center">${feitoHoje ? `Hoje: ${hms(feitoHoje)} estudados. ` : ''}${x[0] ? `${pl(x[0], 'questão', 'questões')}, ${pct(x[1], x[0])}% de acerto. ` : ''}${sq > 1 ? `${sq} dias seguidos.` : ''}</p>
@@ -690,7 +713,7 @@ const TELAS = {
   simulado() {
     const hs = S.hist.filter(x => x.m === 'simulado');
     return `<div class="g g16">${cabeca('Simulado', 'Sem correção no meio: o resultado aparece quando você entrega.')}${pend()}
-    <div class="duas">${['I', 'C'].map(k => { const p = PROVAS[k], n = p.peso.reduce((a, b) => a + b); return `<div class="c g avi"><h2>${k === 'I' ? 'IBGE Recenseador' : 'Câmara de Jacutinga'}</h2><p>${k === 'I' ? '15 de Português, 15 de Matemática e 30 Técnicos. 5 alternativas.' : '10 de Português, 10 de Matemática e 20 Específicos. 4 alternativas.'}</p>${btn('sim', k + '1', `Prova completa: ${n} questões, ${p.min / 60} h`)}${btn('sim', k + '0.5', `Meia prova: ${n / 2} questões, ${p.min / 120} h`, 'out')}</div>` }).join('')}</div>
+    <div class="duas">${['I', 'C'].map(k => { const p = PROVAS[k], n = p.peso.reduce((a, b) => a + b); return `<div class="c g avi"><h2>${k === 'I' ? 'IBGE Recenseador' : 'Câmara de Jacutinga'}</h2><p>${k === 'I' ? '15 de Português, 15 de Matemática e 30 Técnicos. 5 alternativas.' : '10 de Português, 10 de Matemática e 20 Específicos. 4 alternativas.'}</p>${btn('sim', k + '1', `Prova completa: ${n} questões, ${p.min / 60}&nbsp;h`)}${btn('sim', k + '0.5', `Meia prova: ${n / 2} questões, ${p.min / 120} h`, 'out')}</div>` }).join('')}</div>
     <div class="c g"><h2>Por matéria</h2><p>10 questões em 30 minutos.</p><div class="row">${AREAS.map(a => btn('sima', a, a, 'out')).join('')}</div></div>
     <div class="c g"><h2>Ritmo de prova</h2><p>IBGE: 4 minutos por questão. Câmara: 3 minutos. Comece pela parte específica, que vale metade.</p></div>${hs.length ? `<div class="c g"><h2>Suas notas</h2>${colunas(hs)}</div>` : ''}</div>`
   },
@@ -703,7 +726,7 @@ const TELAS = {
   },
   resultado() {
     const r = sala[0]; if (!r) return TELAS.desempenho(); const n = r.ids.length, ok = r.a.filter(x => x === 0).length, p = pct(ok, n), sim = r.m === 'simulado', er = {}; r.ids.forEach((q, i) => { if (r.a[i] !== 0) er[tid(q)] = (er[tid(q)] || 0) + 1 }); const min = Math.max(1, Math.round(r.seg / 60));
-    return `<div class="g g28"><section class="hero"><div class="g"><h1>${sim ? 'Resultado do simulado' : 'Resultado do treino'}</h1><div class="nota">${sim ? num(ok / n * 100) : ok + '/' + n}</div><p>${sim ? `${ok} acertos em ${n}. ${altsDe(r.ids[0]) === 5 ? (p >= 30 ? 'IBGE: acima do mínimo de 30%. Para se classificar, busque 80% ou mais.' : 'IBGE: abaixo do mínimo de 30%.') : (p >= 50 ? 'Câmara: acima do mínimo de 50%. Com 3 vagas, busque 80% ou mais.' : 'Câmara: abaixo do mínimo de 50%.')}` : `${p}% de acerto`}</p></div><div class="g g16">${AREAS.map(a => { const l = r.ids.map((q, i) => [q, r.a[i]]).filter(x => area(BY[tid(x[0])]) === a); if (!l.length) return ''; const k = l.filter(x => x[1] === 0).length; return `<div class="g" style="gap:6px"><div class="row bt"><b>${a}</b><span>${k} de ${l.length}</span></div><div class="bar" style="background:var(--hero2)"><i style="width:${pct(k, l.length)}%;background:#FFD9BF"></i></div></div>` }).join('')}<p class="s">Tempo: ${pl(min, 'minuto', 'minutos')}, cerca de ${num(Math.max(r.seg, 1) / 60 / n)} min por questão.</p></div></section>
+    return `<div class="g g28"><section class="hero"><div class="g"><h1>${sim ? 'Resultado do simulado' : 'Resultado do treino'}</h1><div class="nota">${sim ? num(ok / n * 100) : ok + '/' + n}</div><p>${sim ? `${ok} acertos em ${n}. ${new Set(r.ids.map(altsDe)).size > 1 ? 'Prova com questões das duas bancas. Busque 80% ou mais.' : altsDe(r.ids[0]) === 5 ? (p >= 30 ? 'IBGE: acima do mínimo de 30%. Para se classificar, busque 80% ou mais.' : 'IBGE: abaixo do mínimo de 30%.') : (p >= 50 ? 'Câmara: acima do mínimo de 50%. Com 3 vagas, busque 80% ou mais.' : 'Câmara: abaixo do mínimo de 50%.')}` : `${p}% de acerto`}</p></div><div class="g g16">${AREAS.map(a => { const l = r.ids.map((q, i) => [q, r.a[i]]).filter(x => area(BY[tid(x[0])]) === a); if (!l.length) return ''; const k = l.filter(x => x[1] === 0).length; return `<div class="g" style="gap:6px"><div class="row bt"><b>${a}</b><span>${k} de ${l.length}</span></div><div class="bar" style="background:var(--hero2)"><i style="width:${pct(k, l.length)}%;background:#FFD9BF"></i></div></div>` }).join('')}<p class="s">Tempo: ${pl(min, 'minuto', 'minutos')}, ${r.seg / n < 60 ? 'menos de 1' : 'cerca de ' + num(r.seg / 60 / n)} min por questão.</p></div></section>
     <section class="g">${Object.keys(er).length ? `<h2>O que estudar agora</h2><div class="lista dupla">${Object.entries(er).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([t, k]) => `<button class="top ${area(BY[t])}" data-a="ir" data-v="aula-${t}"><span class="cresce"><span class="b">${h(BY[t].t)}</span><br><span class="s">${pl(k, 'erro ou em branco', 'erros ou em branco')}</span></span>${tagM(BY[t])}</button>`).join('')}</div>` : '<h2>Você acertou todas</h2>'}<div class="row">${Object.keys(er).length ? btn('refaz', '', 'Refazer o que errei') : ''}${btn('ir', sim ? 'simulado' : 'questoes', sim ? 'Outro simulado' : 'Outro treino', 'out')}</div></section>
     <section class="g g16"><h2>Correção comentada</h2>${r.ids.map((q, i) => `<details class="c"><summary>${i + 1}. ${r.a[i] === 0 ? 'Acertou' : r.a[i] === null ? 'Em branco' : 'Errou'}: ${h(BY[tid(q)].t)}</summary>${questao(q, 'corr', r, i)}</details>`).join('')}</section></div>`
   },
@@ -721,7 +744,7 @@ const TELAS = {
   plano() {
     const p = plano(), falt = T.filter(t => !visto(t.id)).length, sem = []; p.forEach((x, i) => { if (!i || dt(x.k).getDay() === 1) sem.push([]); sem[sem.length - 1].push(x) });
     return `<div class="g g16">${cabeca('Plano de estudos', falt ? `Faltam ${pl(falt, 'aula', 'aulas')}. O plano se refaz todo dia e mostra só o que cabe no seu tempo.` : 'Todas as aulas vistas. Agora é revisão e simulado.')}${cartaoModo(true)}${avisoFora(p.fora)}<p class="s">Uma aula sai do plano quando você a marca como lida ou domina o assunto. A ordem segue os pontos em jogo: primeiro o que cai no IBGE (até 23/01), depois o que é só da Câmara (até 27/02).</p>
-    ${sem.map((l, i) => `<details class="c" data-d="s${i}" ${i < 2 ? 'open' : ''}><summary>${br(l[0].k)} a ${br(l[l.length - 1].k)}</summary><div class="g g16" style="padding-top:8px">${l.map(x => `<div><h3>${SEM[dt(x.k).getDay()][0].toUpperCase() + SEM[dt(x.k).getDay()].slice(1)}, ${br(x.k)}${x.k === dia() ? ' <span class="tag">hoje</span>' : ''}</h3>${EDITAL.filter(e => e[0] === x.k || e[1] === x.k).map(e => x.k === PROVA || x.k === PROVAS.I.data ? '' : `<p class="s"><b>Edital:</b> ${e[1] === x.k ? 'último dia. ' : e[1] ? 'começa. ' : ''}${e[2]}</p>`).join('')}${x.ids.length ? `<div>${x.ids.map(tarefa).join('')}</div>` : `<p>${x.txt} ${x.ir ? btn('ir', x.ir, 'Abrir', 'lk') : ''}</p>`}</div>`).join('')}</div></details>`).join('')}</div>`
+    ${sem.map((l, i) => `<details class="c" data-d="s${i}" ${i < 2 ? 'open' : ''}><summary>${br(l[0].k)} a ${br(l[l.length - 1].k)}</summary><div class="g g16" style="padding-top:8px">${l.map(x => `<div><h3>${SEM[dt(x.k).getDay()][0].toUpperCase() + SEM[dt(x.k).getDay()].slice(1)}, ${br(x.k)}${x.k === dia() ? ' <span class="tag">hoje</span>' : ''}</h3>${EDITAL.filter(e => e[0] === x.k || e[1] === x.k).map(e => x.k === PROVA || x.k === PROVAS.I.data ? '' : `<p class="s"><b>Edital:</b> ${e[1] === x.k ? 'último dia. ' : e[1] ? 'começa. ' : ''}${e[2]}</p>`).join('')}${x.ids.length ? `<div>${x.ids.map(tarefa).join('')}</div>` : `<p>${x.txt} ${x.ir ? btn('ir', x.ir, 'Abrir', 'lk') : ''}</p>`}${x.k > dia() && x.ids.length ? `<div>${btn('adiantar', x.k, 'Adiantar este dia', 'out')}</div>` : ''}${S.adi[x.k] && idsRever('a' + x.k).length ? `<p class="s">Já estudado adiantado: ${idsRever('a' + x.k).map(i => h(BY[i].t)).join(', ')}. ${btn('resumos', 'a' + x.k, 'Rever', 'lk')}</p>` : ''}</div>`).join('')}</div></details>`).join('')}</div>`
   },
   desempenho() {
     const v = Object.values(S.q), ok = v.filter(x => x).length, hs = S.hist.filter(x => x.m === 'simulado'), u = [...Array(14)].map((_, i) => dia(i - 13)), mx = Math.max(10, ...u.map(k => (S.d[k] || [0])[0])), al = T.filter(t => EST[t.id].n).sort((a, b) => EST[a.id].ok / EST[a.id].n - EST[b.id].ok / EST[b.id].n);
@@ -834,6 +857,15 @@ const AC = {
   larga: () => { if (conf !== 'larga') { conf = 'larga'; return mostra() } conf = ''; S.run = null; salva(); mostra() },
   sim: v => { const p = PROVAS[v[0]], f = +v.slice(1); comeca(AREAS.flatMap((a, i) => p.peso[i] ? daArea(a, i === 1 ? Math.floor(p.peso[i] * f) : Math.ceil(p.peso[i] * f), p.alt) : []), 'simulado', p.min * f, f === 1 ? 1 : 0) },
   sima: a => comeca(daArea(a, 10), 'simulado', 30),
+  adiantar: k => { const x = plano().find(y => y.k === k); if (!x || !x.ids.length) return aviso('Esse dia não tem aula nova.'); const a = S.adi[k]; S.adi[k] = { ids: [...new Set([...(a ? a.ids : []), ...x.ids])], em: dia(), r: 0 }; iniciaExtra(k, x.ids.slice()) },
+  repete: v => { const ids = idsRever(v); if (v[0] === 'a') S.adi[v.slice(1)].r = 1; iniciaExtra(v.slice(1), ids) },
+  resumos: v => { if (v[0] === 'a') { S.adi[v.slice(1)].r = 1; salva() } vai('rever', v) },
+  dispensa: k => { S.adi[k].r = 1; salva(); mostra() },
+  qrever: v => comeca(mistura(idsRever(v).flatMap(t => BY[t].q.map((_, i) => t + '#' + i))), 'treino'),
+  fma: v => { FE.a = v; FE.n = 30; mostra() }, fsit: v => { FE.s = v; FE.n = 30; mostra() }, fmais: () => { FE.n += 30; mostra() },
+  umaq: q => comeca([q], 'treino'),
+  provaf: v => { const l = jaFeitas(), n = v === 'todas' ? l.length : Math.min(+v, l.length); comeca(sorteia(l, n), 'simulado', n * 3) },
+  treinof: () => comeca(sorteia(jaFeitas(), Math.min(30, jaFeitas().length)), 'treino'),
   testa: t => comeca(mistura(BY[t].q.map((_, i) => t + '#' + i)), 'treino'),
   ineditas: t => comeca([...Array(10)].map(() => nova(t)), 'treino'),
   contas: () => comeca(mistura(Object.keys(G).filter(t => !F.t || t === F.t || !G[F.t])).concat(...Array(10).fill(Object.keys(G).filter(t => t === F.t))).slice(0, 10).map(t => nova(t)), 'treino'),
@@ -844,7 +876,7 @@ const AC = {
   filtra: t => { F = { a: area(BY[t]), t, st: 'todas', b: '', pg: 0, o: 'edital' }; vai('questoes') },
   limpa: () => { F = { a: '', t: '', st: 'todas', b: '', pg: 0, o: 'edital' }; mostra() },
   pg: v => { F.pg = +v; mostra(1) },
-  lido: t => { if (S.lido[t]) { delete S.lido[t]; if (S.sc[t] && !EST[t].dom) { delete S.cad[t]; S.sc[t] = 0 } } else S.lido[t] = 1; salva(); mostra(); aviso(S.lido[t] ? 'Aula marcada como lida.' : 'Marca retirada.') },
+  lido: t => { if (S.lido[t]) { delete S.lido[t]; if (S.sc[t] && !EST[t].dom) { delete S.cad[t]; S.sc[t] = 0 } } else { S.lido[t] = 1; logar(t) } salva(); mostra(); aviso(S.lido[t] ? 'Aula marcada como lida.' : 'Marca retirada.') },
   ruido: () => trocaRuido(),
   modo: v => { S.modo = v; S.tempo = S.tempo ? { m: S.tempo.m } : null; S.plano = null; S.guia = null; salva(); mostra() },
   tempo: v => { S.tempo = { m: +v }; S.plano = null; salva(); mostra() },
@@ -852,8 +884,9 @@ const AC = {
   pausa: () => { const c = cronoHoje(); if (!c) return; if (c.ini) { c.acc = decorrido(); c.ini = 0 } else c.ini = Date.now(); salva(); mostra() },
   encerra: () => { encerra(); mostra(1) },
   retoma: () => { const c = cronoHoje(); c.fim = 0; c.ini = Date.now(); vaiPasso(Math.min(c.feitos, passos().length - 1)); mostra(1) },
-  guiar: () => { const m = sessao().m; if (!cronoHoje() || S.crono.m !== m) { if (cronoHoje()) encerra(); S.crono = { k: dia(), m, acc: 0, ini: Date.now(), marca: 0, p: {}, feitos: 0, fim: 0, q0: (S.d[dia()] || [0, 0]).slice(0, 2) }; S.guia = null } else if (!S.crono.fim && !S.crono.ini) S.crono.ini = Date.now(); salva(); if (!S.guia || S.guia.k !== dia() || S.guia.m !== sessao().m || S.guia.i >= passos().length) vaiPasso(0); else vaiPasso(S.guia.i); vai('guia') },
-  passo: v => { const x = passos()[S.guia.i]; if (+v > S.guia.i && x && x.tipo === 'copiar') { agendar(x.id) } const c = cronoHoje(); if (c && !c.fim) { marcaPasso(); if (+v > S.guia.i) c.feitos = Math.max(c.feitos, +v) } const fim = +v >= passos().length; vaiPasso(+v); if (fim) encerra(); mostra(1) },
+  extra: () => { const c = cronoHoje(); if (!extraHoje() || !c || c.fim) return vai('hoje'); if (!c.ini) c.ini = Date.now(); vaiPasso(S.guia ? S.guia.i : 0); vai('guia') },
+  guiar: () => { saiExtra(); const m = sessao().m; if (!cronoHoje() || S.crono.m !== m) { if (cronoHoje()) encerra(); S.crono = { k: dia(), m, acc: 0, ini: Date.now(), marca: 0, p: {}, feitos: 0, fim: 0, q0: (S.d[dia()] || [0, 0]).slice(0, 2) }; S.guia = null } else if (!S.crono.fim && !S.crono.ini) S.crono.ini = Date.now(); salva(); if (!S.guia || S.guia.k !== dia() || S.guia.m !== sessao().m || S.guia.i >= passos().length) vaiPasso(0); else vaiPasso(S.guia.i); vai('guia') },
+  passo: v => { if (!S.guia || S.guia.k !== dia()) { aviso('O dia virou. Abra o estudo de novo.'); return vai('inicio') } const x = passos()[S.guia.i]; if (+v > S.guia.i && x && x.tipo === 'copiar') { agendar(x.id) } const c = cronoHoje(); if (c && !c.fim) { marcaPasso(); if (+v > S.guia.i) c.feitos = Math.max(c.feitos, +v) } const fim = +v >= passos().length; vaiPasso(+v); if (fim) encerra(); mostra(1) },
   cadA: a => { cadA = a; mostra() }, conc: v => { conc = v; mostra() },
   cop: t => { agendar(t); salva(); CE = { id: t, et: 'lembrar', i: 0, r: [], ver: false }; mostra(1) },
   lemb: t => { CE = { id: t, et: 'lembrar', i: 0, r: [], ver: false }; vai('caderno', t) },
@@ -929,6 +962,39 @@ function cartaoModo(compara) {
   if (compara) linhas = [['mix', 'Misturadas'], ['dia', 'Uma por dia']].map(([v, l]) => { const f = plano(0, v).fora; return `<p class="s"><b>${l}:</b> ${!f.I && !f.C ? 'cabe tudo até as provas.' : `ficam de fora ${f.I} do IBGE e ${f.C} da Câmara.`}</p>` }).join('');
   return `<div class="c g"><h2>Como quer estudar?</h2>${escolheModo()}<p class="s">${S.modo === 'dia' ? 'Uma matéria principal em cada dia; se ela acabar e sobrar tempo, completa com outra. A revisão continua misturada, para não esquecer as demais.' : 'Aulas de matérias diferentes no mesmo dia, com revisão misturada.'}</p>${linhas}</div>`
 }
+/* ---------- estudar de novo, adiantar e questões já feitas ---------- */
+/* "a2027-01-05" = dia adiantado; "l2026-12-30" = o que foi estudado nesse dia */
+function idsRever(v) {
+  const k = v.slice(1), a = S.adi[k];
+  if (v[0] !== 'a') return (S.log[k] || []).filter(visto);
+  return a ? a.ids.filter(i => visto(i) && Object.keys(S.log).some(d => d >= a.em && d < k && S.log[d].includes(i))) : [];
+}
+function iniciaExtra(d, ids) {
+  if (!ids.length) return aviso('Nada estudado para repetir.');
+  saiExtra();
+  const c = cronoHoje();
+  if (c) { marcaPasso(); c.acc = decorrido(); c.ini = 0; S.est[c.k] = (S.est[c.k] || 0) + Math.round((c.acc - (c.somado || 0)) / 1000); c.somado = c.acc; S.guarda = { crono: c, guia: S.guia } }
+  S.extra = { k: dia(), d, ids }; S.crono = { k: dia(), m: sessao().m, plan: ids.reduce((s, i) => s + custo(i), 0), acc: 0, ini: Date.now(), marca: 0, p: {}, feitos: 0, fim: 0, q0: (S.d[dia()] || [0, 0]).slice(0, 2) };
+  S.guia = null; vaiPasso(0); if (V === 'guia') mostra(1); else vai('guia')
+}
+function saiExtra() {
+  if (!S.extra) return;
+  const hoje = extraHoje(), g = S.guarda; if (hoje) encerra();
+  S.extra = null; S.guarda = null;
+  if (hoje) { const ok = g && g.crono && g.crono.k === dia(); S.crono = ok ? g.crono : null; S.guia = ok ? g.guia : null; salva() }
+}
+const nomes = ids => `<ul>${ids.map(i => `<li>${h(BY[i].t)} <span class="s">${area(BY[i])}</span></li>`).join('')}</ul>`;
+function cartaoChegou() {
+  const hj = dia(), ex = extraHoje(), aberto = ex && S.crono && !S.crono.fim ? `<div class="c g avi"><h2>Estudo extra em andamento</h2><div>${btn('extra', '', 'Continuar')}</div></div>` : '';
+  return aberto + Object.keys(S.adi).sort().filter(k => k <= hj && !S.adi[k].r && S.adi[k].em < k && idsRever('a' + k).length).map(k => `<div class="c g avi"><h2>${k === hj ? 'Chegou o dia' : 'Passou o dia'} ${br(k)}, que você adiantou</h2><p>Você já estudou esse conteúdo adiantado. Quer estudar de novo ou só rever questões e resumos?</p>${nomes(idsRever('a' + k))}<div class="row">${btn('repete', 'a' + k, 'Estudar de novo')}${btn('resumos', 'a' + k, 'Só questões e resumos', 'out')}${btn('dispensa', k, 'Agora não', 'lk')}</div></div>`).join('')
+}
+function cartaoDeNovo(p) {
+  const hj = dia(), ids = idsRever('l' + hj), prox = p.find(x => x.k > hj && x.ids.length);
+  return `<div class="c g"><h2>Rever ou adiantar</h2>${ids.length ? `<p>Assuntos estudados hoje:</p>${nomes(ids)}<div class="row">${btn('repete', 'l' + hj, 'Estudar de novo', 'out')}${btn('resumos', 'l' + hj, 'Só questões e resumos', 'out')}</div>` : '<p class="s">O que você estudar hoje aparece aqui para repetir.</p>'}
+  ${prox ? `<p>Próximo dia do plano: <b>${br(prox.k)}</b>, ${[...new Set(prox.ids.map(i => area(BY[i])))].join(' e ')}.</p><div class="row">${btn('adiantar', prox.k, `Adiantar o dia ${br(prox.k)}`)}${btn('ir', 'plano', 'Escolher outro dia', 'lk')}</div>` : ''}</div>`
+}
+const FE = { a: '', s: '', n: 30 };
+const jaFeitas = () => Object.keys(S.q).filter(q => existe(q) && (!FE.a || area(BY[tid(q)]) === FE.a) && (FE.s === '' || S.q[q] === +FE.s));
 const cartaoRuido = () => `<div class="c g"><h2>Ruído marrom</h2><p>Som de fundo contínuo para estudar. O botão redondo liga e desliga em qualquer tela. Use volume baixo, principalmente com fone.</p><label class="f">Volume<input type="range" id="vol" min="0" max="100" value="${RU.v}"></label><div>${btn('ruido', '', tocando() ? 'Desligar' : 'Ligar', 'out')}</div></div>`;
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; if (!['entrega', 'larga', 'zera'].includes(b.dataset.a)) conf = ''; AC[b.dataset.a](b.dataset.v) });
 document.addEventListener('change', e => { const i = e.target.id;
@@ -939,7 +1005,7 @@ let esp; document.addEventListener('input', e => { const x = e.target;
   else if (x.id === 'fb') { F.b = x.value; F.pg = 0; clearTimeout(esp); esp = setTimeout(() => { if (V !== 'questoes') return; mostra(); const n = $('fb'); if (n) { n.focus(); n.setSelectionRange(F.b.length, F.b.length) } }, 350) }
   else if (x.classList.contains('nt')) { const v = x.value.trim(); if (v) S.nota[x.dataset.q] = x.value; else delete S.nota[x.dataset.q]; salva() } });
 document.addEventListener('keydown', e => { if (V !== 'treino' || !S.run || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; const r = S.run, q = r.ids[r.i], p = 'abcde'.indexOf(e.key.toLowerCase()), sim = r.m === 'simulado';
-  if (p >= 0 && e.key.length === 1 && (sim || r.a[r.i] === null)) AC.sel(`${q}|${ordem(q, r.sal)[p]}|run`);
+  if (p >= 0 && p < altsDe(q) && e.key.length === 1 && (sim || r.a[r.i] === null)) AC.sel(`${q}|${ordem(q, r.sal)[p]}|run`);
   else if (e.key === 'ArrowRight') AC.pula(r.i + 1); else if (e.key === 'ArrowLeft') AC.pula(r.i - 1);
   else if (e.key === 'Enter' && !(e.target.dataset && e.target.dataset.a && !['sel', 'resp', 'pula'].includes(e.target.dataset.a))) { e.preventDefault(); if (!sim && r.a[r.i] === null) AC.resp(q + '|run'); else if (r.i < r.ids.length - 1) AC.pula(r.i + 1); else if (!sim) AC.entrega() } });
 addEventListener('hashchange', () => { if (CE.et !== 'lembrar' || CE.i || location.hash !== '#caderno-' + CE.id) CE = {}; rota() }); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => { if (!S.tema) mostra() });
@@ -1014,7 +1080,7 @@ const FBV = '13.5.1', SKEY = 'concursos-sync', SEMNUVEM = /claude|anthropic/.tes
 let N = { estado: SEMNUVEM ? 'fora' : 'carregando', user: null, msg: '' }, M = { uid: '', t: 0, sujo: false }, rev_ = 0, tmr = null, filaN = Promise.resolve(), ligando = false;
 try { M = Object.assign(M, JSON.parse(localStorage.getItem(SKEY))) } catch (e) { }
 const salvaM = () => { try { localStorage.setItem(SKEY, JSON.stringify(M)) } catch (e) { } };
-const CHAVES = ['q', 'rev', 'fav', 'nota', 'lido', 'fc', 'cad', 'sc', 'feito', 'd', 'est', 'hist', 'zt', 'ini', 'foco', 'modo', 'ult', 'ritmo', 'min', 'bk', 'meta', 'hora', 'meus', 'passos'];
+const CHAVES = ['q', 'rev', 'fav', 'nota', 'lido', 'fc', 'cad', 'sc', 'feito', 'd', 'est', 'hist', 'zt', 'ini', 'foco', 'modo', 'ult', 'adi', 'log', 'ritmo', 'min', 'bk', 'meta', 'hora', 'meus', 'passos'];
 const marca = s => JSON.stringify(CHAVES.map(k => s[k]));
 let ultima = marca(S);
 window.aoSalvar = () => { const m = marca(S); if (m === ultima) return; ultima = m; rev_++; if (!M.sujo) { M.sujo = true; salvaM() } agendaNuvem(4000) };
@@ -1031,7 +1097,10 @@ function juntar(a, b) {
   r.d = { ...b.d, ...r.d }; r.est = { ...b.est }; for (const k in a.est) r.est[k] = Math.max(a.est[k], r.est[k] || 0);
   r.hist = [...new Map([...b.hist, ...a.hist].map(x => [JSON.stringify(x), x])).values()].sort((x, y) => String(y.d).localeCompare(String(x.d))).slice(0, 60);
   for (const k of ['meus', 'passos']) { r[k] = { ...b[k] }; for (const i in a[k]) if (!r[k][i] || a[k][i].t >= r[k][i].t) r[k][i] = a[k][i] }
-  r.meta = a.meta || b.meta; r.hora = a.hora || b.hora; r.foco = a.foco || b.foco; r.modo = a.modo || b.modo; r.ult = [a.ult, b.ult].filter(Boolean).sort((x, y) => y.k.localeCompare(x.k))[0]; r.ini = a.ini || b.ini; r.run = a.run || b.run;
+  r.meta = a.meta || b.meta; r.hora = a.hora || b.hora; r.foco = a.foco || b.foco; r.modo = a.modo || b.modo;
+  r.log = { ...b.log }; for (const k in a.log) r.log[k] = [...new Set([...(r.log[k] || []), ...a.log[k]])];
+  r.adi = { ...b.adi }; for (const k in a.adi) { const x = a.adi[k], y = r.adi[k]; r.adi[k] = y ? { ids: [...new Set([...y.ids, ...x.ids])], em: x.em > y.em ? x.em : y.em, r: x.em === y.em ? Math.max(x.r, y.r) : x.em > y.em ? x.r : y.r } : x } r.ult = [a.ult, b.ult].filter(Boolean).sort((x, y) => y.k.localeCompare(x.k))[0]; r.ini = a.ini || b.ini; r.run = a.run || b.run;
+  const z = a.crono ? a : b; r.crono = z.crono; r.extra = z.extra; r.guarda = z.guarda;
   return r;
 }
 function sincronizar() { return filaN = filaN.then(passo, passo) }
