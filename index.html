@@ -320,14 +320,14 @@ const WEB = /^https?:$/.test(location.protocol) && !/claude|anthropic/.test(loca
 
 /* ---------- progresso ---------- */
 const TEMPOS = [[30, '30 min'], [60, '1 h'], [90, '1h30'], [120, '2 h'], [180, '3 h'], [240, '4 h']];
-const KEY = 'jacutinga-app-v2', NOVO = () => ({ est: {}, q: {}, rev: {}, fav: {}, nota: {}, lido: {}, d: {}, hist: [], fc: {}, cad: {}, feito: {}, last: null, run: null, plano: null, tema: '', fonte: 1 });
+const KEY = 'jacutinga-app-v2', NOVO = () => ({ est: {}, q: {}, rev: {}, fav: {}, nota: {}, lido: {}, d: {}, hist: [], fc: {}, cad: {}, sc: {}, feito: {}, last: null, run: null, plano: null, tema: '', fonte: 1 });
 let S = NOVO(), guardou = true;
 const obj = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {};
 /* aceita só o que faz sentido: serve para o que está salvo, para o app antigo e para um backup colado */
 function limpa(s) {
   const n = NOVO(), ok = (o, f, v) => Object.fromEntries(Object.entries(obj(o)).filter(([k, x]) => f(k) && v(x))), data = x => /^\d{4}-\d\d-\d\d$/.test(x), cx = x => Array.isArray(x) && Number.isInteger(x[0]) && x[0] >= 0 && x[0] < 6 && data(x[1]);
   n.q = ok(s.q, existe, x => x === 0 || x === 1); n.rev = ok(s.rev, existe, cx); n.fav = ok(s.fav, existe, x => x === 1); n.nota = ok(s.nota, existe, x => typeof x === 'string');
-  n.lido = ok(s.lido, k => Object.hasOwn(BY, k), x => x === 1); n.fc = ok(s.fc, k => !!D.K[k], cx); n.cad = ok(s.cad, k => Object.hasOwn(BY, k), cx); n.feito = ok(s.feito, data, x => x === 1); n.d = ok(s.d, data, x => Array.isArray(x) && x.every(Number.isFinite));
+  n.lido = ok(s.lido, k => Object.hasOwn(BY, k), x => x === 1); n.fc = ok(s.fc, k => !!D.K[k], cx); n.cad = ok(s.cad, k => Object.hasOwn(BY, k), cx); n.feito = ok(s.feito, data, x => x === 1); n.sc = ok(s.sc, k => Object.hasOwn(BY, k), x => x === 0 || x === 1); n.d = ok(s.d, data, x => Array.isArray(x) && x.every(Number.isFinite));
   n.hist = (Array.isArray(s.hist) ? s.hist : []).filter(x => x && Number.isFinite(x.ok) && Number.isFinite(x.n) && x.n > 0).map(x => ({ d: String(x.d).slice(0, 10), ok: x.ok, n: x.n, m: x.m === 'simulado' ? 'simulado' : 'treino', c: x.c === 1 ? 1 : 0, s: +x.s || 0 })).slice(0, 60);
   if (Object.hasOwn(BY, s.last)) n.last = s.last; n.tema = ['c', 'e'].includes(s.tema) ? s.tema : ''; n.fonte = [.9, 1, 1.12, 1.25].includes(s.fonte) ? s.fonte : 1;
   if (s.plano && data(s.plano.k) && Array.isArray(s.plano.ids)) n.plano = { k: s.plano.k, ids: s.plano.ids.filter(k => Object.hasOwn(BY, k)) };
@@ -348,11 +348,12 @@ const salva = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); guardo
 const ESP = [1, 3, 7, 15, 30, 60];
 function registra(q, ok) {
   S.q[q] = ok ? 1 : 0; const k = dia(), x = S.d[k] = S.d[k] || [0, 0]; x[0]++; if (ok) x[1]++;
-  if (!ok) S.rev[q] = [0, dia(1)]; else if (S.rev[q]) { const c = S.rev[q][0] + 1; if (c >= 5) delete S.rev[q]; else S.rev[q] = [c, dia(ESP[c])] }
+  if (!ok) S.rev[q] = [0, dia(1)]; else if (S.rev[q] && S.rev[q][1] <= dia()) { const c = S.rev[q][0] + 1; if (c >= 5) delete S.rev[q]; else S.rev[q] = [c, dia(ESP[c])] }
 }
 let EST = {};
-function contas() { EST = Object.fromEntries(T.map(t => [t.id, { n: 0, ok: 0 }])); for (const q in S.q) { const e = EST[tid(q)]; e.n++; e.ok += S.q[q] } for (const k in EST) { const e = EST[k]; e.dom = e.n >= 3 && e.ok / e.n >= 2 / 3 } }
-const vencidas = () => Object.keys(S.rev).filter(q => S.rev[q][1] <= dia()), erros = () => Object.keys(S.q).filter(q => !S.q[q]), cadVenc = () => T.filter(t => S.cad[t.id] && S.cad[t.id][1] <= dia()).map(t => t.id), cartVenc = () => D.K.map((_, i) => i).filter(i => !S.fc[i] || S.fc[i][1] <= dia());
+function contas() { EST = Object.fromEntries(T.map(t => [t.id, { n: 0, ok: 0 }])); for (const q in S.q) { const e = EST[tid(q)]; e.n++; e.ok += S.q[q] } for (const k in EST) { const e = EST[k]; e.dom = e.n >= 3 && e.ok / e.n >= 2 / 3 } marcaRevisao() }
+function marcaRevisao() { for (const t of T) if (!S.cad[t.id] && (S.lido[t.id] || EST[t.id].dom)) { S.cad[t.id] = [0, dia(3)]; S.sc[t.id] = 1 } }
+const vencidas = () => Object.keys(S.rev).filter(q => S.rev[q][1] <= dia()).sort((a, b) => S.rev[a][1].localeCompare(S.rev[b][1])), erros = () => Object.keys(S.q).filter(q => !S.q[q]), cadVenc = () => T.filter(t => S.cad[t.id] && S.cad[t.id][1] <= dia()).sort((a, b) => S.cad[a.id][1].localeCompare(S.cad[b.id][1])).map(t => t.id), cartVenc = () => D.K.map((_, i) => i).filter(i => !S.fc[i] || S.fc[i][1] <= dia());
 const somaA = a => T.filter(t => area(t) === a).reduce((s, t) => (s.n += EST[t.id].n, s.ok += EST[t.id].ok, s.dom += EST[t.id].dom ? 1 : 0, s.t++, s), { n: 0, ok: 0, dom: 0, t: 0 });
 const sequencia = () => { let n = 0; for (let i = S.d[dia()] ? 0 : -1; S.d[dia(i)]; i--) n++; return n };
 
@@ -388,28 +389,45 @@ let av; const aviso = t => { $('msg').textContent = t; $('msg').classList.add('o
 
 /* ---------- plano de estudos: se ajusta ao que falta e aos dias que restam ---------- */
 const FIM_IBGE = '2027-01-23', FIM_AULAS = '2027-02-27', visto = id => S.lido[id] || EST[id].dom;
-const ORDEM = (() => { const f = []; for (const a of AREAS) for (const c of ['I', 'C']) { const l = T.filter(t => area(t) === a && (c === 'I' ? t.c !== 'C' : t.c === 'C')); l.forEach((t, i) => f.push([(c === 'I' ? 0 : 1) + (i + .5) / l.length, t.id])) } return f.sort((a, b) => a[0] - b[0]).map(x => x[1]) })();
-function plano() {
-  const hj = dia(), out = []; if (hj > PROVA) return out;
-  const util = k => dt(k).getDay() !== 0 && k !== PROVAS.I.data, conta = (de, ate) => { let n = 0; for (let k = de; k <= ate; k = dia(1, dt(k))) if (util(k)) n++; return n };
-  const doIbge = i => BY[i].c !== 'C', fila = fora => ORDEM.filter(i => !visto(i) && !fora.includes(i) && doFoco(i));
-  const cota = (l, k) => { const a = l.filter(doIbge); return k <= FIM_IBGE && a.length ? Math.ceil(a.length / conta(k, FIM_IBGE)) : Math.ceil(l.length / Math.max(1, conta(k, FIM_AULAS))) };
-  S.plano = { k: hj, ids: sessao().ids.slice() };
-  let r = fila(S.plano.ids);
+const ORDEM = (() => { const f = []; for (const a of AREAS) for (const c of ['I', 'C']) { const l = T.filter(t => area(t) === a && (c === 'I' ? t.c !== 'C' : t.c === 'C')); l.forEach((t, i) => f.push([(c === 'I' ? 0 : 1000) + (i + .5) / (PROVAS[c].peso[AREAS.indexOf(a)] || 1), t.id])) } return f.sort((a, b) => a[0] - b[0]).map(x => x[1]) })();
+function plano(min) {
+  const hj = dia(), out = []; out.fora = { I: 0, C: 0 }; if (hj > PROVA) return out;
+  const m = min || (S.tempo && S.tempo.m) || S.min || 60, disp = m - tRev(m), maxN = Math.max(1, Math.floor(m * .7 / MIN_AULA));
+  const hoje = min ? [] : sessao().ids.slice();
+  if (!min) S.plano = { k: hj, ids: hoje };
+  let r = ORDEM.filter(i => !visto(i) && !hoje.includes(i) && doFoco(i));
+  /* aulas do dia: só o que cabe no tempo escolhido; até 23/01, 3 do IBGE para 1 só da Câmara */
+  const doDia = k => {
+    const ids = []; let soma = 0;
+    const a = k <= FIM_IBGE && S.foco !== 'C' ? r.filter(i => BY[i].c !== 'C') : [], b = k <= FIM_IBGE && S.foco !== 'C' ? r.filter(i => BY[i].c === 'C') : r.filter(i => BY[i].c !== 'I');
+    while (ids.length < maxN && (a.length || b.length)) { const l = (ids.length % 4 === 3 && b.length) || !a.length ? b : a, i = l[0]; if (ids.length && soma + custo(i) > disp) break; l.shift(); ids.push(i); soma += custo(i) }
+    r = r.filter(i => !ids.includes(i)); return ids
+  };
   for (let k = hj; k <= PROVA; k = dia(1, dt(k))) {
     const x = { k, ids: [], txt: '', ir: '' }, w = dt(k).getDay();
     if (k === PROVA) x.txt = 'Prova da Câmara. Leve documento original e caneta.';
     else if (k === PROVAS.I.data) x.txt = 'Prova do IBGE, das 13h às 17h.';
     else if (k === '2027-03-06' || k === '2027-01-30') x.txt = 'Descanse, separe o documento e durma cedo.';
     else if (k > FIM_AULAS || (k > FIM_IBGE && k < PROVAS.I.data)) [x.txt, x.ir] = w % 2 ? ['Refazer erros e rever os cartões', 'revisao'] : ['Simulado completo e correção', 'simulado'];
-    else if (k === hj && S.plano.ids.length) x.ids = S.plano.ids;
+    else if (k === hj && hoje.length) x.ids = hoje;
     else if (w === 0) [x.txt, x.ir] = ['Meia prova e correção', 'simulado'];
-    else if (k === hj) [x.txt, x.ir] = ['Siga o roteiro da aba Hoje', 'hoje'];
-    else { x.ids = r.slice(0, cota(r, k)); r = r.slice(x.ids.length); if (!x.ids.length) [x.txt, x.ir] = ['Revisão programada e questões novas', 'revisao'] }
+    else if (k === hj && !min) [x.txt, x.ir] = ['Siga o roteiro da aba Hoje', 'hoje'];
+    else { x.ids = doDia(k); if (!x.ids.length) [x.txt, x.ir] = ['Revisão programada e questões novas', 'revisao'] }
     out.push(x)
-  } return out
+  }
+  const ate = d => new Set(out.filter(x => x.k <= d).flatMap(x => x.ids));
+  if (S.foco !== 'C' && hj <= FIM_IBGE) { const v = ate(FIM_IBGE); out.fora.I = T.filter(t => t.c !== 'C' && !visto(t.id) && !v.has(t.id)).length }
+  if (S.foco !== 'I' && hj <= FIM_AULAS) { const v = ate(FIM_AULAS); out.fora.C = T.filter(t => t.c !== 'I' && !visto(t.id) && !v.has(t.id)).length }
+  return out
+}
+function avisoFora(f) {
+  if (!f.I && !f.C) return '';
+  const m = (S.tempo && S.tempo.m) || 60, basta = TEMPOS.find(t => { if (t[0] <= m) return false; const x = plano(t[0]).fora; return !x.I && !x.C });
+  const partes = [f.I && `${pl(f.I, 'assunto', 'assuntos')} do IBGE ${f.I === 1 ? 'não entra' : 'não entram'} até 23/01`, f.C && `${pl(f.C, 'assunto', 'assuntos')} da Câmara ${f.C === 1 ? 'não entra' : 'não entram'} até 27/02`].filter(Boolean);
+  return `<div class="c g avi"><h2>Nem tudo cabe no seu tempo</h2><p>Com ${TEMPOS.find(t => t[0] === m)[1]} por dia, ${partes.join(' e ')}.${basta ? ` Com ${basta[1]} por dia cabe tudo.` : ''}</p><div class="row">${TEMPOS.map(([v, l]) => btn('tempo', v, l, 'chip', `aria-pressed="${v === m}"`)).join('')}</div></div>`
 }
 const MIN_AULA = 20;
+const tRev = m => Math.min(30, Math.max(5, Math.round(m * .25 / 5) * 5));
 const doFoco = i => !S.foco || (S.foco === 'I' ? BY[i].c !== 'C' : BY[i].c !== 'I');
 const provasFoco = () => S.foco ? [S.foco] : ['I', 'C'];
 const novato = () => !S.ini && !Object.keys(S.q).length && !S.tempo;
@@ -440,7 +458,7 @@ function blocos() {
   const t = sessao(), m = t.m, venc = vencidas().length, out = [];
   let sobra = m;
   if (t.sim) { out.push({ min: 120, t: `Meia prova ${PROVAS[t.sim].n}`, d: 'Com relógio, sem consulta. Depois leia a correção.', b: btn('sim', t.sim + '0.5', 'Começar a meia prova') }); sobra -= 120 }
-  const rev = sobra <= 0 ? 0 : t.reta ? Math.round(sobra / 2) : Math.min(30, Math.min(sobra, Math.max(5, Math.round(sobra * .2 / 5) * 5)));
+  const rev = sobra <= 0 ? 0 : t.reta ? Math.round(sobra / 2) : Math.min(sobra, tRev(sobra));
   if (rev) { out.unshift({ min: rev, t: 'Revisão', d: venc ? `Refaça até ${Math.min(venc, Math.max(1, Math.floor(rev / 2)))} erros que venceram e passe os cartões.` : 'Passe os cartões de memória. Releia o resumo do que estudou antes.', b: (venc ? btn('revisa', '', 'Refazer erros') : '') + btn('ir', 'cartoes', 'Cartões', 'out') }); sobra -= rev }
   const ids = t.ids.slice(); while (ids.length > 1 && ids.reduce((s, i) => s + custo(i), 0) > sobra) ids.pop();
   if (ids.length && custo(ids[0]) > sobra && out[0] && out[0].t === 'Revisão') { const tira = Math.min(out[0].min - 3, custo(ids[0]) - sobra); if (tira > 0) { out[0].min -= tira; sobra += tira } }
@@ -466,8 +484,9 @@ function passos() {
         out.push({ tipo: 'ler', id, min: ler }, { tipo: 'copiar', id, min: copiar }, { tipo: 'testar', id, min: r - ler });
       });
     } else {
-      const rv = b.t === 'Revisão' ? (sessao().rev || []).slice(0, Math.max(1, Math.floor(b.min / 4))) : [];
-      if (rv.length) { let resta = b.min; rv.forEach((id, i) => { const n = Math.max(1, Math.min(5, Math.floor(resta / (rv.length - i)))); resta -= n; out.push({ tipo: 'revisar', id, min: n }) }); if (resta > 0) out.push({ tipo: 'bloco', min: resta, t: 'Erros e cartões', d: 'Refaça os erros vencidos e passe os cartões.', b: b.b || '' }) }
+      const venc = b.t === 'Revisão' ? vencidas().length : 0, erro = venc ? Math.ceil(b.min / 2) : 0;
+      const rv = b.t === 'Revisão' ? (sessao().rev || []).slice(0, Math.max(venc ? 0 : 1, Math.floor((b.min - erro) / 4))) : [];
+      if (rv.length) { let resta = b.min - erro; rv.forEach((id, i) => { const n = Math.max(1, Math.min(5, Math.floor(resta / (rv.length - i)))); resta -= n; out.push({ tipo: 'revisar', id, min: n }) }); resta += erro; if (resta > 0) out.push({ tipo: 'bloco', min: resta, t: 'Erros e cartões', d: 'Refaça os erros vencidos, dos mais antigos para os novos, e passe os cartões.', b: b.b || '' }) }
       else out.push({ tipo: 'bloco', min: b.min, t: b.t, d: b.d, b: b.b || '' });
     }
   }
@@ -502,7 +521,7 @@ function baixaIcs(nome, eventos) {
   const u = URL.createObjectURL(new Blob([['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Aprova//PT', ...eventos, 'END:VCALENDAR'].join('\r\n')], { type: 'text/calendar' })), a = document.createElement('a');
   a.href = u; a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1e3); aviso('Abra o arquivo baixado e salve no Calendário.');
 }
-const agendar = id => { if (!S.cad[id]) S.cad[id] = [0, dia(INT[0])]; S.lido[id] = 1 };
+const agendar = id => { if (!S.cad[id]) S.cad[id] = [0, dia(INT[0])]; if (S.sc[id]) S.sc[id] = 0; S.lido[id] = 1 };
 function encerra() {
   const c = cronoHoje(); if (!c || c.fim) return;
   marcaPasso(); c.acc = decorrido(); c.ini = 0; c.fim = 1; S.est[c.k] = (S.est[c.k] || 0) + Math.round((c.acc - (c.somado || 0)) / 1000); c.somado = c.acc; salva();
@@ -570,10 +589,8 @@ const TELAS = {
   hoje() {
     const t = sessao(), hj = dia(), f = fase(hj), bl = blocos(), p = plano();
     const prazos = EDITAL.filter(e => e[0] === hj || e[1] && e[0] <= hj && e[1] >= hj);
-    const falta = c => ORDEM.filter(i => !visto(i) && (c === 'I' ? BY[i].c !== 'C' : BY[i].c === 'C')).length;
-    const dias = ate => { let n = 0; for (let k = hj; k <= ate; k = dia(1, dt(k))) if (dt(k).getDay() !== 0) n++; return n };
-    const precisa = f === 1 && dias(FIM_IBGE) ? Math.ceil(falta('I') / dias(FIM_IBGE)) * MIN_AULA : f === 4 && dias(FIM_AULAS) ? Math.ceil((falta('C') + falta('I') * 0) / dias(FIM_AULAS)) * MIN_AULA : 0;
-    const aviso1 = !precisa ? '' : t.m * .7 >= precisa ? `Nesse ritmo você vê ${f === 1 ? 'tudo do IBGE até 23/01' : 'tudo da Câmara até 27/02'}.` : `Para ver ${f === 1 ? 'tudo do IBGE até 23/01' : 'tudo da Câmara até 27/02'}, separe perto de ${precisa} min por dia só para aulas novas.`;
+    const fora = p.fora[f === 1 ? 'I' : 'C'], meta = f === 1 ? 'do IBGE até 23/01' : 'da Câmara até 27/02';
+    const aviso1 = f !== 1 && f !== 4 ? '' : fora ? `Nesse ritmo, ${pl(fora, 'assunto', 'assuntos')} ${meta} ${fora === 1 ? 'fica' : 'ficam'} de fora. Veja o Plano de estudos.` : `Nesse ritmo você vê tudo ${meta}.`;
     const onde = FASES.find(x => x[0] === f);
     return `<div class="g g16">${cabeca('Hoje', `${SEM[dt(hj).getDay()][0].toUpperCase() + SEM[dt(hj).getDay()].slice(1)}, ${br(hj)}${onde ? ' · ' + onde[2] : ''}`)}
     <div class="c g"><h2>Quanto tempo você tem hoje?</h2><div class="row">${TEMPOS.map(([v, l]) => btn('tempo', String(v), l, 'chip', `aria-pressed="${t.m === v}"`)).join('')}</div>${aviso1 ? `<p class="s">${aviso1}</p>` : ''}${bl.length && f !== 3 && f < 6 ? `<div>${btn('guiar', '', S.guia && S.guia.k === hj && S.guia.m === t.m && S.guia.i < passos().length ? 'Continuar o estudo guiado' : 'Começar o estudo guiado')}</div>` : ''}</div>
@@ -625,7 +642,7 @@ const TELAS = {
   },
   caderno() {
     if (ARG) return folha(BY[ARG]);
-    const v = cadVenc(), cop = T.filter(t => S.cad[t.id]).length, i = Math.max(0, AREAS.indexOf(cadA)), a = AREAS[i], c = D.CAD[i], l = T.filter(t => area(t) === a), px = l.find(t => !S.cad[t.id]);
+    const v = cadVenc(), cop = T.filter(t => S.cad[t.id] && !S.sc[t.id]).length, i = Math.max(0, AREAS.indexOf(cadA)), a = AREAS[i], c = D.CAD[i], l = T.filter(t => area(t) === a), px = l.find(t => !S.cad[t.id] || S.sc[t.id]);
     return `<div class="g g16">${cabeca('Caderno', `Um resumo por assunto, nas 4 matérias. ${cop} de ${T.length} resumos copiados.`)}${bar(cop, T.length)}
     <div class="duas"><div class="c g ${v.length ? 'avi' : ''}"><h2>${v.length ? `${pl(v.length, 'assunto', 'assuntos')} para lembrar hoje` : 'Nada para lembrar agora'}</h2><p>${v.length ? 'Caderno fechado. Responda de cabeça e só abra na página que esquecer.' : cop ? 'Os resumos copiados voltam aqui no dia certo.' : 'Copie o primeiro resumo. No mesmo dia você já testa a memória.'}</p><div>${v.length ? btn('lemb', v[0], 'Começar com o caderno fechado') : ''}</div></div>
     <div class="c g"><h2>Próxima página de ${a}</h2>${px ? `<p><b>${h(px.t)}</b>, ${pags(px)}</p><div>${btn('ir', 'caderno-' + px.id, 'Abrir resumo para copiar', v.length ? 'out' : 'btn')}</div>` : '<p>Todos os resumos desta matéria já estão no caderno.</p>'}</div></div>
@@ -678,7 +695,7 @@ const TELAS = {
   },
   plano() {
     const p = plano(), falt = T.filter(t => !visto(t.id)).length, sem = []; p.forEach((x, i) => { if (!i || dt(x.k).getDay() === 1) sem.push([]); sem[sem.length - 1].push(x) });
-    return `<div class="g g16">${cabeca('Plano de estudos', falt ? `Faltam ${pl(falt, 'aula', 'aulas')}. O plano se refaz todo dia com o que resta: atrasou, ele redistribui.` : 'Todas as aulas vistas. Agora é revisão e simulado.')}<p class="s">Uma aula sai do plano quando você a marca como lida ou domina o assunto. Primeiro o que cai no IBGE (até 23/01), depois o que é só da Câmara (até 27/02).</p>
+    return `<div class="g g16">${cabeca('Plano de estudos', falt ? `Faltam ${pl(falt, 'aula', 'aulas')}. O plano se refaz todo dia e mostra só o que cabe no seu tempo.` : 'Todas as aulas vistas. Agora é revisão e simulado.')}${avisoFora(p.fora)}<p class="s">Uma aula sai do plano quando você a marca como lida ou domina o assunto. A ordem segue os pontos em jogo: primeiro o que cai no IBGE (até 23/01), depois o que é só da Câmara (até 27/02).</p>
     ${sem.map((l, i) => `<details class="c" data-d="s${i}" ${i < 2 ? 'open' : ''}><summary>${br(l[0].k)} a ${br(l[l.length - 1].k)}</summary><div class="g g16" style="padding-top:8px">${l.map(x => `<div><h3>${SEM[dt(x.k).getDay()][0].toUpperCase() + SEM[dt(x.k).getDay()].slice(1)}, ${br(x.k)}${x.k === dia() ? ' <span class="tag">hoje</span>' : ''}</h3>${EDITAL.filter(e => e[0] === x.k || e[1] === x.k).map(e => x.k === PROVA || x.k === PROVAS.I.data ? '' : `<p class="s"><b>Edital:</b> ${e[1] === x.k ? 'último dia. ' : e[1] ? 'começa. ' : ''}${e[2]}</p>`).join('')}${x.ids.length ? `<div>${x.ids.map(tarefa).join('')}</div>` : `<p>${x.txt} ${x.ir ? btn('ir', x.ir, 'Abrir', 'lk') : ''}</p>`}</div>`).join('')}</div></details>`).join('')}</div>`
   },
   desempenho() {
@@ -722,7 +739,7 @@ function folha(t) {
   const a = area(t), c = t.cad, e = CE.id === t.id ? CE : (CE = { id: t.id, et: 'copiar', i: 0, r: [], ver: false }), s = S.cad[t.id], l = T.filter(x => area(x) === a), nx = l[l.indexOf(t) + 1], lin = c.l.map(x => `<li>${h(x)}</li>`).join('');
   const papel = `<div class="papel"><div class="row bt nw"><h2>${h(t.t)}</h2><b class="pg">${pags(t)}</b></div><ul>${lin}</ul><p class="mac"><b>Macete:</b> ${h(c.m)}</p></div>`;
   const passos = `<div class="passos">${[['copiar', 'Copiar'], ['lembrar', 'Lembrar'], ['fim', 'Conferir e resolver']].map(([v, x], i) => `<span ${e.et === v ? 'aria-current="step"' : ''}>${i + 1}. ${x}</span>`).join('')}</div>`; let m = '';
-  if (e.et === 'copiar') m = `<p>Copie na <b>${pags(t)}</b> do caderno${c.n > 1 ? '. Este assunto tem duas páginas: use a segunda para exemplos seus' : ''}.</p>${papel}<div class="row">${btn('cop', t.id, s ? 'Fechar o caderno e lembrar' : 'Já copiei. Fechar o caderno')}${btn('ir', 'aula-' + t.id, 'Ler a aula antes', 'out')}</div>`;
+  if (e.et === 'copiar') m = `<p>Copie na <b>${pags(t)}</b> do caderno${c.n > 1 ? '. Este assunto tem duas páginas: use a segunda para exemplos seus' : ''}.</p>${papel}<div class="row">${btn('cop', t.id, s && !S.sc[t.id] ? 'Fechar o caderno e lembrar' : 'Já copiei. Fechar o caderno')}${btn('ir', 'aula-' + t.id, 'Ler a aula antes', 'out')}</div>`;
   else if (e.et === 'lembrar') { const q = c.r[e.i]; m = `<p>Caderno fechado. Pergunta ${e.i + 1} de ${c.r.length}.</p><div class="c flash"><strong>${h(q[0])}</strong>${e.ver ? `<p class="resp">${h(q[1])}</p>` : '<span class="s">Fale ou escreva a resposta no rascunho antes de ver.</span>'}</div><div class="row">${e.ver ? btn('lem', '0', 'Esqueci', 'out cresce') + btn('lem', '1', 'Lembrei', 'btn cresce') : btn('lemv', '', 'Ver resposta')}</div>` }
   else { const er = c.r.filter((_, i) => !e.r[i]), v = cadVenc().filter(x => x !== t.id); m = `<div class="fb ${er.length ? 'no' : 'ok'}" role="status">${er.length ? `Você lembrou ${c.r.length - er.length} de ${c.r.length}. Abra o caderno na ${pags(t)}.` : `Você lembrou tudo. Volta em ${br(s[1])}.`}</div>${er.length ? `<div class="c g"><h2>Releia só isto</h2>${er.map(q => `<div><b>${h(q[0])}</b><p>${h(q[1])}</p></div>`).join('')}<p class="s">Marque essas linhas no caderno. O assunto volta amanhã.</p></div>` : ''}<div class="row">${er.length ? btn('lemd', t.id, 'Tentar de novo sem olhar', 'out') : ''}${btn('testa', t.id, `Resolver ${t.q.length} questões`)}${v.length ? btn('lemb', v[0], `Próximo para lembrar (${v.length})`, 'out') : ''}</div><details class="c" data-d="pap"><summary>Ver o resumo</summary>${papel}</details>` }
   return `<div class="g g16 ${a} estreita">${cabeca(h(t.t), `${a}, ${pags(t)} do caderno`, btn('ir', 'caderno', 'Voltar ao caderno', 'out'))}${passos}${m}${nx && e.et !== 'lembrar' ? `<div>${btn('ir', 'caderno-' + nx.id, `Próxima página: ${h(nx.t)}`, 'lk')}</div>` : ''}</div>`
@@ -796,12 +813,12 @@ const AC = {
   contas: () => comeca(mistura(Object.keys(G).filter(t => !F.t || t === F.t || !G[F.t])).concat(...Array(10).fill(Object.keys(G).filter(t => t === F.t))).slice(0, 10).map(t => nova(t)), 'treino'),
   dez: () => comeca(mistura([...daArea(AREAS[0], 3), ...daArea(AREAS[1], 2), ...daArea(AREAS[2], 3), ...daArea(AREAS[3], 2)]), 'treino'),
   treinar: n => comeca(sorteia(filtradas(), +n), 'treino'),
-  revisa: () => comeca(mistura(vencidas()).slice(0, 30), 'treino'), errei: () => comeca(mistura(erros()).slice(0, 30), 'treino'), favs: () => comeca(mistura(Object.keys(S.fav)).slice(0, 30), 'treino'),
+  revisa: () => comeca(mistura(vencidas().slice(0, 30)), 'treino'), errei: () => comeca(mistura(erros()).slice(0, 30), 'treino'), favs: () => comeca(mistura(Object.keys(S.fav)).slice(0, 30), 'treino'),
   refaz: () => { const r = sala[0]; comeca(mistura(r.ids.filter((_, i) => r.a[i] !== 0)), 'treino') },
   filtra: t => { F = { a: area(BY[t]), t, st: 'todas', b: '', pg: 0, o: 'edital' }; vai('questoes') },
   limpa: () => { F = { a: '', t: '', st: 'todas', b: '', pg: 0, o: 'edital' }; mostra() },
   pg: v => { F.pg = +v; mostra(1) },
-  lido: t => { if (S.lido[t]) delete S.lido[t]; else S.lido[t] = 1; salva(); mostra(); aviso(S.lido[t] ? 'Aula marcada como lida.' : 'Marca retirada.') },
+  lido: t => { if (S.lido[t]) { delete S.lido[t]; if (S.sc[t] && !EST[t].dom) { delete S.cad[t]; S.sc[t] = 0 } } else S.lido[t] = 1; salva(); mostra(); aviso(S.lido[t] ? 'Aula marcada como lida.' : 'Marca retirada.') },
   tempo: v => { S.tempo = { m: +v }; S.plano = null; salva(); mostra() },
   hojeq: n => { const f = fase(dia()), p = PROVAS[f >= 4 ? 'C' : 'I'], t = sessao(); const l = FIXAS.filter(q => { const x = BY[tid(q)]; return altsDe(q) === p.alt && (t.reta || visto(x.id) || t.ids.includes(x.id)) }); comeca(sorteia(l.length >= +n ? l : FIXAS.filter(q => altsDe(q) === p.alt), +n), 'treino') },
   pausa: () => { const c = cronoHoje(); if (!c) return; if (c.ini) { c.acc = decorrido(); c.ini = 0 } else c.ini = Date.now(); salva(); mostra() },
@@ -810,7 +827,7 @@ const AC = {
   guiar: () => { const m = sessao().m; if (!cronoHoje() || S.crono.m !== m) { if (cronoHoje()) encerra(); S.crono = { k: dia(), m, acc: 0, ini: Date.now(), marca: 0, p: {}, feitos: 0, fim: 0, q0: (S.d[dia()] || [0, 0]).slice(0, 2) }; S.guia = null } else if (!S.crono.fim && !S.crono.ini) S.crono.ini = Date.now(); salva(); if (!S.guia || S.guia.k !== dia() || S.guia.m !== sessao().m || S.guia.i >= passos().length) vaiPasso(0); else vaiPasso(S.guia.i); vai('guia') },
   passo: v => { const x = passos()[S.guia.i]; if (+v > S.guia.i && x && x.tipo === 'copiar') { agendar(x.id) } const c = cronoHoje(); if (c && !c.fim) { marcaPasso(); if (+v > S.guia.i) c.feitos = Math.max(c.feitos, +v) } const fim = +v >= passos().length; vaiPasso(+v); if (fim) encerra(); mostra(1) },
   cadA: a => { cadA = a; mostra() }, conc: v => { conc = v; mostra() },
-  cop: t => { if (!S.cad[t]) { agendar(t); salva() } CE = { id: t, et: 'lembrar', i: 0, r: [], ver: false }; mostra(1) },
+  cop: t => { agendar(t); salva(); CE = { id: t, et: 'lembrar', i: 0, r: [], ver: false }; mostra(1) },
   lemb: t => { CE = { id: t, et: 'lembrar', i: 0, r: [], ver: false }; vai('caderno', t) },
   lemd: t => { CE = { id: t, et: 'lembrar', i: 0, r: [], ver: false, rep: 1 }; mostra(1) },
   lemv: () => { CE.ver = true; mostra() },
@@ -893,7 +910,7 @@ TELAS.meus = () => {
   ${l.length ? `<div class="c g"><h2>${pl(l.length, 'cartão criado', 'cartões criados')}</h2>${l.map(([id, k]) => `<div class="g" style="gap:6px;border-top:1px solid rgba(128,128,128,.25);padding-top:10px"><p><b>${h(k.f)}</b><br>${h(k.b)}</p><div class="row">${btn('medit', id, 'Editar', 'out')}${btn('mdel', id, 'Apagar', 'out')}</div></div>`).join('')}</div>` : ''}</div>`;
 };
 TELAS.ajuda = () => `<div class="g g16 estreita">${cabeca('Ajuda', 'Como usar o app.')}
-  ${[['Começar o dia', 'No Início, toque em Estudar agora. Siga os passos: ler, copiar no caderno e testar. O cronômetro conta sozinho.'], ['Revisões', 'O que você estuda volta em 3, 5, 7, 15 e 30 dias. No resumo do dia, baixe o arquivo da agenda para o celular avisar.'], ['Usar no PC e no celular', 'Entre com a mesma conta Google nos dois. Sem internet o app guarda no aparelho e envia depois.'], ['Backup', 'Em Ajustes e backup, toque em Salvar backup e guarde o arquivo no Drive. Para voltar, use Restaurar de um arquivo.'], ['Instalar no celular', 'No Chrome, abra o menu de três pontos e toque em Adicionar à tela inicial.'], ['Meus cartões', 'Crie, edite e apague perguntas suas. Elas voltam no dia certo, como as revisões.']].map(([t, x], i) => `<details class="c" data-d="aj${i}" ${i ? '' : 'open'}><summary>${t}</summary><p>${x}</p></details>`).join('')}
+  ${[['Começar o dia', 'No Início, toque em Estudar agora. Siga os passos: ler, copiar no caderno e testar. O cronômetro conta sozinho.'], ['Revisões', 'Todo assunto visto volta em 3, 5, 7, 15 e 30 dias, mesmo sem copiar. Os atrasados mais antigos vêm primeiro. No resumo do dia, baixe o arquivo da agenda para o celular avisar.'], ['Usar no PC e no celular', 'Entre com a mesma conta Google nos dois. Sem internet o app guarda no aparelho e envia depois.'], ['Backup', 'Em Ajustes e backup, toque em Salvar backup e guarde o arquivo no Drive. Para voltar, use Restaurar de um arquivo.'], ['Instalar no celular', 'No Chrome, abra o menu de três pontos e toque em Adicionar à tela inicial.'], ['Meus cartões', 'Crie, edite e apague perguntas suas. Elas voltam no dia certo, como as revisões.']].map(([t, x], i) => `<details class="c" data-d="aj${i}" ${i ? '' : 'open'}><summary>${t}</summary><p>${x}</p></details>`).join('')}
   <div class="c g"><h2>Lembrete diário</h2><p>Um aviso no Calendário todos os dias até a prova.</p><label class="f">Horário<input type="time" id="hora" value="${S.hora || '19:00'}"></label><div>${btn('lembrete', '', 'Baixar lembrete')}</div></div>${botaoInstalar()}</div>`;
 Object.assign(AC, {
   feitoPasso: id => { marcados()[id] = { v: 1, t: Date.now() }; salva(); mostra(); aviso('Marcado. Dá para desfazer em Ajustes.') },
@@ -918,7 +935,7 @@ const FBV = '13.5.1', SKEY = 'concursos-sync', SEMNUVEM = /claude|anthropic/.tes
 let N = { estado: SEMNUVEM ? 'fora' : 'carregando', user: null, msg: '' }, M = { uid: '', t: 0, sujo: false }, rev_ = 0, tmr = null, filaN = Promise.resolve(), ligando = false;
 try { M = Object.assign(M, JSON.parse(localStorage.getItem(SKEY))) } catch (e) { }
 const salvaM = () => { try { localStorage.setItem(SKEY, JSON.stringify(M)) } catch (e) { } };
-const CHAVES = ['q', 'rev', 'fav', 'nota', 'lido', 'fc', 'cad', 'feito', 'd', 'est', 'hist', 'zt', 'ini', 'foco', 'ritmo', 'min', 'bk', 'meta', 'hora', 'meus', 'passos'];
+const CHAVES = ['q', 'rev', 'fav', 'nota', 'lido', 'fc', 'cad', 'sc', 'feito', 'd', 'est', 'hist', 'zt', 'ini', 'foco', 'ritmo', 'min', 'bk', 'meta', 'hora', 'meus', 'passos'];
 const marca = s => JSON.stringify(CHAVES.map(k => s[k]));
 let ultima = marca(S);
 window.aoSalvar = () => { const m = marca(S); if (m === ultima) return; ultima = m; rev_++; if (!M.sujo) { M.sujo = true; salvaM() } agendaNuvem(4000) };
@@ -928,7 +945,9 @@ const temDados = s => !!(Object.keys(s.q).length || Object.keys(s.cad).length ||
 function juntar(a, b) {
   if ((a.zt || 0) !== (b.zt || 0)) return (a.zt || 0) > (b.zt || 0) ? a : b;
   const r = { ...b, ...a };
-  for (const k of ['q', 'rev', 'fav', 'nota', 'lido', 'fc', 'cad', 'feito']) r[k] = { ...b[k], ...a[k] };
+  for (const k of ['q', 'rev', 'fav', 'nota', 'lido', 'fc', 'cad', 'sc', 'feito']) r[k] = { ...b[k], ...a[k] };
+  /* caderno de verdade vale mais que o agendamento automático do outro aparelho */
+  for (const k in r.sc) for (const x of [a, b]) if (r.sc[k] && x.cad[k] && !x.sc[k]) { r.cad[k] = x.cad[k]; r.sc[k] = 0 }
   for (const k in b.d) r.d[k] = a.d[k] ? [Math.max(a.d[k][0], b.d[k][0]), Math.max(a.d[k][1], b.d[k][1])] : b.d[k];
   r.d = { ...b.d, ...r.d }; r.est = { ...b.est }; for (const k in a.est) r.est[k] = Math.max(a.est[k], r.est[k] || 0);
   r.hist = [...new Map([...b.hist, ...a.hist].map(x => [JSON.stringify(x), x])).values()].sort((x, y) => String(y.d).localeCompare(String(x.d))).slice(0, 60);
