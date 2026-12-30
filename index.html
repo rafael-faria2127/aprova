@@ -92,7 +92,12 @@ input[type=text],input[type=search],select,textarea{width:100%;font-size:16px;mi
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{#lado,#baixo,.corta{display:none}#corpo{margin:0}}
 
-.papel .row>h2{flex:1 1 0;min-width:0;overflow-wrap:anywhere}.papel .row>.pg{flex:none}.papel{overflow-wrap:anywhere;min-width:0}.papel .row>*{min-width:0}a.out{display:inline-block;text-decoration:none}.btn.grande{width:100%;min-height:64px;font-size:20px}input[type=file]{min-height:44px;font:inherit;max-width:100%}input[type=file]::file-selector-button{font:inherit;font-weight:700;padding:10px 14px;border:1.5px solid var(--o);border-radius:12px;background:transparent;color:inherit;margin-right:10px}.item>span.cresce,.item>span.cresce:first-child{flex:1 1 0;min-width:0;white-space:normal;overflow-wrap:anywhere}.duas>*{min-width:0}.com+p,p.mac{padding:10px 12px;border-radius:12px;background:rgba(234,88,12,.12)}summary{min-height:36px;cursor:pointer}textarea,input[type=search],input[type=time]{font:inherit;width:100%;max-width:100%;box-sizing:border-box;padding:12px;border:1.5px solid rgba(128,128,128,.45);border-radius:12px;background:transparent;color:inherit}a.btn{display:inline-flex;align-items:center;text-decoration:none}:focus-visible{outline:3px solid var(--o);outline-offset:2px}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}</style>
+.papel .row>h2{flex:1 1 0;min-width:0;overflow-wrap:anywhere}.papel .row>.pg{flex:none}.papel{overflow-wrap:anywhere;min-width:0}.papel .row>*{min-width:0}a.out{display:inline-block;text-decoration:none}.btn.grande{width:100%;min-height:64px;font-size:20px}input[type=file]{min-height:44px;font:inherit;max-width:100%}input[type=file]::file-selector-button{font:inherit;font-weight:700;padding:10px 14px;border:1.5px solid var(--o);border-radius:12px;background:transparent;color:inherit;margin-right:10px}.item>span.cresce,.item>span.cresce:first-child{flex:1 1 0;min-width:0;white-space:normal;overflow-wrap:anywhere}.duas>*{min-width:0}.com+p,p.mac{padding:10px 12px;border-radius:12px;background:rgba(234,88,12,.12)}summary{min-height:36px;cursor:pointer}textarea,input[type=search],input[type=time]{font:inherit;width:100%;max-width:100%;box-sizing:border-box;padding:12px;border:1.5px solid rgba(128,128,128,.45);border-radius:12px;background:transparent;color:inherit}a.btn{display:inline-flex;align-items:center;text-decoration:none}:focus-visible{outline:3px solid var(--o);outline-offset:2px}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}#msg{width:max-content;max-width:90vw;box-sizing:border-box}
+#app{overflow-wrap:break-word}.op,.item,.c li,.c p,.c b{overflow-wrap:anywhere}.op>*{min-width:0}
+details>summary{min-height:44px;box-sizing:border-box}
+@media(max-width:400px){.dupla .top{flex-wrap:wrap}.dupla .top .cresce{flex-basis:100%}.row.nw>.btn,.row.nw>.out{padding-left:10px;padding-right:10px;min-width:0}}
+@media(max-width:340px){.row.nw{flex-wrap:wrap}}
+</style>
 </head>
 <body>
 <a class="pula" href="#app">Ir para o conteúdo</a>
@@ -109,7 +114,7 @@ const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s
 const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0 };
 const num = n => (Object.is(n, -0) ? 0 : Math.round(n * 100) / 100).toLocaleString('pt-BR');
 const rs = n => 'R$ ' + n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const lin = (a, b) => `${a === 1 ? '' : a === -1 ? '−' : num(a).replace('-', '−')}x ${b < 0 ? '−' : '+'} ${num(Math.abs(b))}`;
+const lin = (a, b) => a === 0 ? num(b).replace('-', '−') : `${a === 1 ? '' : a === -1 ? '−' : num(a).replace('-', '−')}x ${b < 0 ? '−' : '+'} ${num(Math.abs(b))}`;
 const RAD = [2, 3, 5, 6, 7];
 
 const G = {
@@ -123,7 +128,7 @@ const G = {
    [num(n), 'Só subtraiu e deixou o primeiro de fora.', 'A subtração parece bastar.'],
    [num(n - 1), 'Excluiu os dois extremos.', '"Entre" e "do… ao…" se confundem.'],
    [num(n + 2), 'Somou um a mais.', 'Quis incluir os dois extremos somando 2.']] }],
- 'mt-racionais': [r => { const [a, b] = r.p([[2, 5], [1, 4], [3, 5], [1, 3], [3, 8]]), z = r.p([2, 3, 4]), T = b * z * (b - a) * r.i(2, 5) * 2, m = T * a / b, s = T - m, t = s / z; return [`De ${num(T)} fichas, ${a}/${b} foram lançadas de manhã e 1/${z} do restante à tarde. Quantas faltam lançar?`,
+ 'mt-racionais': [r => { const [a, b] = r.p([[2, 5], [1, 4], [3, 5], [1, 3], [3, 8]]), z = r.p([2, 3, 4].filter(x => b < x * (b - a))), T = b * z * (b - a) * r.i(2, 5) * 2, m = T * a / b, s = T - m, t = s / z; return [`De ${num(T)} fichas, ${a}/${b} foram lançadas de manhã e 1/${z} do restante à tarde. Quantas faltam lançar?`,
    [num(s - t), `Manhã: ${num(m)}. Restam ${num(s)}. Tarde: ${num(t)}. Faltam ${num(s)} − ${num(t)}.`],
    [num(T - m - T / z), `Calculou 1/${z} do total, e não do restante.`, 'A palavra "restante" passa despercebida.'],
    [num(s), 'Parou no resto da manhã.', 'É um resultado correto, mas de uma etapa anterior.'],
@@ -325,7 +330,7 @@ const WEB = /^https?:$/.test(location.protocol) && !/claude|anthropic/.test(loca
 
 /* ---------- progresso ---------- */
 const TEMPOS = [[30, '30 min'], [60, '1 h'], [90, '1h30'], [120, '2 h'], [180, '3 h'], [240, '4 h']];
-const KEY = 'jacutinga-app-v2', NOVO = () => ({ est: {}, q: {}, rev: {}, fav: {}, nota: {}, lido: {}, d: {}, hist: [], fc: {}, cad: {}, sc: {}, modo: '', adi: {}, log: {}, feito: {}, last: null, run: null, plano: null, tema: '', fonte: 1 });
+const KEY = 'jacutinga-app-v2', NOVO = () => ({ est: {}, q: {}, rev: {}, fav: {}, nota: {}, lido: {}, d: {}, hist: [], fc: {}, cad: {}, sc: {}, modo: '', adi: {}, log: {}, mt: {}, ss: 0, feito: {}, last: null, run: null, plano: null, tema: '', fonte: 1 });
 let S = NOVO(), guardou = true;
 const obj = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {};
 /* aceita só o que faz sentido: serve para o que está salvo, para o app antigo e para um backup colado */
@@ -337,16 +342,17 @@ function limpa(s) {
   if (Object.hasOwn(BY, s.last)) n.last = s.last; n.tema = ['c', 'e'].includes(s.tema) ? s.tema : ''; n.fonte = [.9, 1, 1.12, 1.25].includes(s.fonte) ? s.fonte : 1;
   if (s.plano && data(s.plano.k) && Array.isArray(s.plano.ids)) n.plano = { k: s.plano.k, ids: s.plano.ids.filter(k => Object.hasOwn(BY, k)) };
   const tp = obj(s.tempo); if (TEMPOS.some(t => t[0] === tp.m)) n.tempo = data(tp.k) && Array.isArray(tp.ids) ? { k: tp.k, m: tp.m, ids: tp.ids.filter(k => Object.hasOwn(BY, k)), sim: ['I', 'C'].includes(tp.sim) ? tp.sim : '', reta: !!tp.reta, rev: Array.isArray(tp.rev) ? tp.rev.filter(k => Object.hasOwn(BY, k)) : [], ar: AREAS.includes(tp.ar) ? tp.ar : '' } : { m: tp.m };
-  const gu = obj(s.guia); if (data(gu.k) && Number.isInteger(gu.i) && gu.i >= 0 && Number.isFinite(gu.fim)) n.guia = { k: gu.k, m: +gu.m, i: gu.i, fim: gu.fim };
+  const gu = obj(s.guia); if (data(gu.k) && Number.isInteger(gu.i) && gu.i >= 0 && Number.isFinite(gu.fim)) { n.guia = { k: gu.k, m: +gu.m, i: gu.i, fim: gu.fim }; if (Number.isFinite(gu.resta)) n.guia.resta = gu.resta }
   n.est = ok(s.est, data, x => Number.isFinite(x) && x >= 0);
-  const lc = v => { const cr = obj(v); return data(cr.k) && Number.isFinite(cr.acc) && Array.isArray(cr.q0) ? { k: cr.k, m: +cr.m, acc: cr.acc, ini: +cr.ini || 0, marca: +cr.marca || 0, p: obj(cr.p), feitos: +cr.feitos || 0, fim: cr.fim ? 1 : 0, somado: +cr.somado || 0, q0: cr.q0, plan: +cr.plan || 0 } : null };
+  const lc = v => { const cr = obj(v); return data(cr.k) && Number.isFinite(cr.acc) && Array.isArray(cr.q0) ? { k: cr.k, m: +cr.m, acc: cr.acc, ini: +cr.ini || 0, marca: +cr.marca || 0, p: obj(cr.p), feitos: +cr.feitos || 0, fim: cr.fim ? 1 : 0, somado: +cr.somado || 0, q0: cr.q0, plan: +cr.plan || 0, ps: Array.isArray(cr.ps) ? cr.ps.filter(x => x && ['ler', 'copiar', 'testar', 'revisar', 'bloco'].includes(x.tipo) && Number.isFinite(x.min) && (x.tipo === 'bloco' ? !/</.test(x.t + x.d) : Object.hasOwn(BY, x.id))) : null } : null };
   if (lc(s.crono)) n.crono = lc(s.crono); const gd = obj(s.guarda); if (lc(gd.crono)) n.guarda = { crono: lc(gd.crono), guia: gd.guia && typeof gd.guia === 'object' ? gd.guia : null };
   n.foco = ['I', 'C'].includes(s.foco) ? s.foco : ''; n.modo = ['dia', 'mix'].includes(s.modo) ? s.modo : '';
   const soIds = l => Array.isArray(l) ? l.filter(k => Object.hasOwn(BY, k)) : [];
+  n.mt = {}; for (const [k, x] of Object.entries(obj(s.mt))) if (/^[qfnl]:./.test(k) && Number.isFinite(x)) n.mt[k] = x;
   n.log = {}; for (const [k, l] of Object.entries(obj(s.log))) if (data(k)) n.log[k] = soIds(l);
   n.adi = {}; for (const [k, x] of Object.entries(obj(s.adi))) if (data(k) && x && data(x.em)) n.adi[k] = { ids: soIds(x.ids), em: x.em, r: x.r ? 1 : 0 };
   const ex = obj(s.extra); if (data(ex.k) && soIds(ex.ids).length) n.extra = { k: ex.k, d: String(ex.d), ids: soIds(ex.ids) };
-  const ul = obj(s.ult); if (data(ul.k)) n.ult = { k: ul.k, ar: AREAS.includes(ul.ar) ? ul.ar : '', ant: AREAS.includes(ul.ant) ? ul.ant : '' }; n.ini = s.ini ? 1 : 0; n.zt = +s.zt || 0; n.meta = +s.meta || 0; n.hora = /^\d\d:\d\d$/.test(s.hora) ? s.hora : ''; n.meus = {}; n.passos = {};
+  const ul = obj(s.ult); if (data(ul.k)) n.ult = { k: ul.k, ar: AREAS.includes(ul.ar) ? ul.ar : '', ant: AREAS.includes(ul.ant) ? ul.ant : '' }; n.ini = s.ini ? 1 : 0; n.zt = +s.zt || 0; n.ss = +s.ss || 0; n.meta = +s.meta || 0; n.hora = /^\d\d:\d\d$/.test(s.hora) ? s.hora : ''; n.meus = {}; n.passos = {};
   for (const [k, c] of Object.entries(s.meus && typeof s.meus === 'object' ? s.meus : {})) if (c && typeof c.f === 'string' && typeof c.b === 'string') n.meus[k] = { f: c.f, b: c.b, n: +c.n || 0, d: String(c.d || ''), x: c.x ? 1 : 0, t: +c.t || 0 };
   for (const [k, c] of Object.entries(s.passos && typeof s.passos === 'object' ? s.passos : {})) if (c) n.passos[k] = { v: c.v ? 1 : 0, t: +c.t || 0 }; n.ritmo = ['d', 'r'].includes(s.ritmo) ? s.ritmo : 'n'; n.min = +s.min || 0; n.bk = data(s.bk) ? s.bk : '';
   const r = s.run; if (r && Array.isArray(r.ids) && r.ids.length && r.ids.every(existe) && Array.isArray(r.a) && r.a.length === r.ids.length && r.i >= 0 && r.i < r.ids.length) n.run = { m: r.m === 'simulado' ? 'simulado' : 'treino', c: r.c === 1 ? 1 : 0, ids: r.ids, i: r.i, a: r.a.map(x => [0, 1, 2, 3, 4].includes(x) ? x : null), mk: obj(r.mk), sal: String(r.sal), ini: +r.ini || Date.now(), fim: +r.fim || 0 };
@@ -355,9 +361,13 @@ function limpa(s) {
 const antigo = s => { const o = limpa({ q: obj(s).q, last: obj(s).last, hist: obj(s).hist }); for (const k in o.q) if (!o.q[k]) o.rev[k] = [0, dia()]; return o };
 let veio = 0;
 try { const s = localStorage.getItem(KEY); if (s) S = limpa(JSON.parse(s)); else { const v = localStorage.getItem('jacutinga-estudos-v1'); if (v) { S = antigo(JSON.parse(v)); veio = Object.keys(S.q).length } } } catch (e) { }
-const salva = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); guardou = true } catch (e) { guardou = false } window.aoSalvar && window.aoSalvar() };
+const sessaoJson = () => JSON.stringify([S.run, S.crono, S.extra, S.guarda]);
+let sessAnt = sessaoJson();
+const salva = () => { const j = sessaoJson(); if (j !== sessAnt) { sessAnt = j; S.ss = Date.now() } try { localStorage.setItem(KEY, JSON.stringify(S)); guardou = true } catch (e) { guardou = false } window.aoSalvar && window.aoSalvar() };
 const ESP = [1, 3, 7, 15, 30, 60];
+const toca = k => S.mt[k] = Date.now();
 function registra(q, ok) {
+  toca('q:' + q);
   S.q[q] = ok ? 1 : 0; const k = dia(), x = S.d[k] = S.d[k] || [0, 0]; x[0]++; if (ok) x[1]++;
   if (!ok) S.rev[q] = [0, dia(1)]; else if (S.rev[q] && S.rev[q][1] <= dia()) { const c = S.rev[q][0] + 1; if (c >= 5) delete S.rev[q]; else S.rev[q] = [c, dia(ESP[c])] }
 }
@@ -422,9 +432,9 @@ function plano(min, modo) {
   for (let k = hj; k <= PROVA; k = dia(1, dt(k))) {
     const x = { k, ids: [], txt: '', ir: '' }, w = dt(k).getDay();
     if (k === PROVA) x.txt = 'Prova da Câmara. Leve documento original e caneta.';
-    else if (k === PROVAS.I.data) x.txt = 'Prova do IBGE, das 13h às 17h.';
-    else if (k === '2027-03-06' || k === '2027-01-30') x.txt = 'Descanse, separe o documento e durma cedo.';
-    else if (k > FIM_AULAS || (k > FIM_IBGE && k < PROVAS.I.data)) [x.txt, x.ir] = w % 2 ? ['Refazer erros e rever os cartões', 'revisao'] : ['Simulado completo e correção', 'simulado'];
+    else if (k === PROVAS.I.data && S.foco !== 'C') x.txt = 'Prova do IBGE, das 13h às 17h.';
+    else if (k === '2027-03-06' || (k === '2027-01-30' && S.foco !== 'C')) x.txt = 'Descanse, separe o documento e durma cedo.';
+    else if (k > FIM_AULAS || (k > FIM_IBGE && k < PROVAS.I.data && S.foco !== 'C')) [x.txt, x.ir] = w % 2 ? ['Refazer erros e rever os cartões', 'revisao'] : ['Simulado completo e correção', 'simulado'];
     else if (k === hj && hoje.length) x.ids = hoje;
     else if (w === 0) [x.txt, x.ir] = ['Meia prova e correção', 'simulado'];
     else if (k === hj && !hip) [x.txt, x.ir] = ['Siga o roteiro da aba Hoje', 'hoje'];
@@ -486,9 +496,9 @@ function sessao() {
 function blocos() {
   const t = sessao(), m = t.m, venc = vencidas().length, out = [];
   let sobra = m;
-  if (t.sim) { out.push({ min: 120, t: `Meia prova ${PROVAS[t.sim].n}`, d: 'Com relógio, sem consulta. Depois leia a correção.', b: btn('sim', t.sim + '0.5', 'Começar a meia prova') }); sobra -= 120 }
+  if (t.sim) { const meia = PROVAS[t.sim].min / 2; out.push({ min: meia, t: `Meia prova ${PROVAS[t.sim].n}`, d: 'Com relógio, sem consulta. Depois leia a correção.', b: btn('sim', t.sim + '0.5', 'Começar a meia prova') }); sobra -= meia }
   const rev = sobra <= 0 ? 0 : t.reta ? Math.round(sobra / 2) : Math.min(sobra, tRev(sobra));
-  if (rev) { out.unshift({ min: rev, t: 'Revisão', d: venc ? `Refaça até ${Math.min(venc, Math.max(1, Math.floor(rev / 2)))} erros que venceram e passe os cartões.` : 'Passe os cartões de memória. Releia o resumo do que estudou antes.', b: (venc ? btn('revisa', '', 'Refazer erros') : '') + btn('ir', 'cartoes', 'Cartões', 'out') }); sobra -= rev }
+  if (rev) { out.unshift({ min: rev, t: 'Revisão', d: venc ? (Math.min(venc, Math.max(1, Math.floor(rev / 2))) === 1 ? 'Refaça 1 erro que venceu e passe os cartões.' : `Refaça até ${Math.min(venc, Math.max(1, Math.floor(rev / 2)))} erros que venceram e passe os cartões.`) : 'Passe os cartões de memória. Releia o resumo do que estudou antes.', b: (venc ? btn('revisa', '', 'Refazer erros') : '') + btn('ir', 'cartoes', 'Cartões', 'out') }); sobra -= rev }
   const ids = t.ids.slice(); while (ids.length > 1 && ids.reduce((s, i) => s + custo(i), 0) > sobra) ids.pop();
   if (ids.length && custo(ids[0]) > sobra && out[0] && out[0].t === 'Revisão') { const tira = Math.min(out[0].min - 3, custo(ids[0]) - sobra); if (tira > 0) { out[0].min -= tira; sobra += tira } }
   const aulas = Math.min(sobra, ids.reduce((s, i) => s + custo(i), 0));
@@ -502,7 +512,19 @@ const PPM = { d: 6, n: 8, r: 12 };
 const tCopiar = id => { const c = BY[id].cad; return Math.min(S.ritmo === 'd' ? 13 : 10, Math.max(S.ritmo === 'r' ? 5 : 7, Math.ceil((c.l.join(' ') + ' ' + c.m).split(/\s+/).length / PPM[S.ritmo || 'n']) + 1)) };
 const custo = id => tCopiar(id) + 12;
 const escolheRitmo = () => `<div class="row">${[['d', 'Escrevo devagar'], ['n', 'Normal'], ['r', 'Rápido']].map(([v, l]) => btn('ritmo', v, l, 'chip', `aria-pressed="${(S.ritmo || 'n') === v}"`)).join('')}</div>`;
+/* o roteiro fica congelado depois de começar, para não trocar o passo atual */
 function passos() {
+  const c = cronoHoje();
+  if (!c || !c.ps || c.m !== sessao().m) return montaPassos();
+  const bl = blocos();
+  return c.ps.map(x => {
+    if (x.tipo !== 'bloco') return x;
+    const o = bl.find(y => y.t === x.t || (x.t === 'Erros e cartões' && y.t === 'Revisão'));
+    return { ...x, b: o && o.b ? o.b : x.t.startsWith('Questões') ? btn('hojeq', String(Math.max(3, Math.floor(x.min / 3))), 'Responder questões') : '' };
+  });
+}
+const congela = () => { S.crono.ps = null; S.crono.ps = montaPassos().map(x => ({ tipo: x.tipo, id: x.id, min: x.min, t: x.t, d: x.d })); salva() };
+function montaPassos() {
   const out = [], ex = extraHoje();
   if (ex) { for (const id of ex.ids) out.push({ tipo: 'ler', id, min: 6 }, { tipo: 'copiar', id, min: tCopiar(id) }, { tipo: 'testar', id, min: 6 }); return out }
   for (const b of blocos()) {
@@ -535,8 +557,8 @@ function fimPasso() {
 }
 document.addEventListener('visibilitychange', () => { telaLigada(); fimPasso() });
 setInterval(fimPasso, 1000);
-const relGuia = () => { const e = $('gt'); if (!e || !S.guia) return; document.querySelectorAll('.crono').forEach(x => x.textContent = hms(decorrido())); const s = Math.round((S.guia.fim - Date.now()) / 1000), a = Math.abs(s); e.textContent = (s < 0 ? '+' : '') + Math.floor(a / 60) + ':' + String(a % 60).padStart(2, '0') };
-const vaiPasso = i => { const p = passos(); S.guia = { k: dia(), m: sessao().m, i, fim: Date.now() + (p[i] ? p[i].min : 0) * 6e4 }; salva() };
+const relGuia = () => { const e = $('gt'); if (!e || !S.guia) return; document.querySelectorAll('.crono').forEach(x => x.textContent = hms(decorrido())); const s = Math.round((S.crono && !S.crono.ini && S.guia.resta != null ? S.guia.resta : S.guia.fim - Date.now()) / 1000), a = Math.abs(s); e.textContent = (s < 0 ? '+' : '') + Math.floor(a / 60) + ':' + String(a % 60).padStart(2, '0') };
+const vaiPasso = i => { const p = passos(); S.guia = { k: dia(), m: sessao().m, i, fim: Date.now() + (p[i] ? p[i].min : 0) * 6e4 }; const c = cronoHoje(); if (c && !c.fim && !c.ini) S.guia.resta = (p[i] ? p[i].min : 0) * 6e4; salva() };
 const INT = [3, 5, 7, 15, 30];
 const decorrido = () => { const c = S.crono; return c ? c.acc + (c.ini ? Date.now() - c.ini : 0) : 0 };
 const hms = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}` };
@@ -551,12 +573,13 @@ function baixaIcs(nome, eventos) {
   const u = URL.createObjectURL(new Blob([['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Aprova//PT', ...eventos, 'END:VCALENDAR'].join('\r\n')], { type: 'text/calendar' })), a = document.createElement('a');
   a.href = u; a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1e3); aviso('Abra o arquivo baixado e salve no Calendário.');
 }
-const agendar = id => { if (!S.cad[id]) S.cad[id] = [0, dia(INT[0])]; if (S.sc[id]) S.sc[id] = 0; S.lido[id] = 1; logar(id) };
+const agendar = id => { if (!S.cad[id]) S.cad[id] = [0, dia(INT[0])]; if (S.sc[id]) S.sc[id] = 0; if (!S.lido[id]) toca('l:' + id); S.lido[id] = 1; logar(id) };
 const logar = id => { const l = S.log[dia()] = S.log[dia()] || []; if (!l.includes(id)) l.push(id) };
 const extraHoje = () => S.extra && S.extra.k === dia() ? S.extra : null;
 function encerra() {
-  const c = cronoHoje(); if (!c || c.fim) return;
-  marcaPasso(); c.acc = decorrido(); c.ini = 0; c.fim = 1; S.est[c.k] = (S.est[c.k] || 0) + Math.round((c.acc - (c.somado || 0)) / 1000); c.somado = c.acc; salva();
+  const c = S.crono; if (!c || c.fim) return;
+  /* estudo de outro dia: conta no máximo o planejado, caso o app tenha ficado aberto */
+  marcaPasso(); c.acc = c.k === dia() ? decorrido() : Math.min(decorrido(), Math.max(c.acc, (c.plan || c.m) * 6e4)); c.ini = 0; c.fim = 1; S.est[c.k] = (S.est[c.k] || 0) + Math.round((c.acc - (c.somado || 0)) / 1000); c.somado = c.acc; salva();
 }
 function marcaPasso() { const c = cronoHoje(); if (!c || !S.guia) return; const t = decorrido(); c.p[S.guia.i] = (c.p[S.guia.i] || 0) + Math.max(0, t - c.marca); c.marca = t }
 function resumo(p) {
@@ -640,10 +663,10 @@ const TELAS = {
     return `<div class="g g16">${cabeca('Hoje', `${SEM[dt(hj).getDay()][0].toUpperCase() + SEM[dt(hj).getDay()].slice(1)}, ${br(hj)}${onde ? ' · ' + onde[2] : ''}`)}
     ${cartaoChegou()}
     ${cartaoModo()}
-    <div class="c g"><h2>Quanto tempo você tem hoje?</h2><div class="row">${TEMPOS.map(([v, l]) => btn('tempo', String(v), l, 'chip', `aria-pressed="${t.m === v}"`)).join('')}</div>${aviso1 ? `<p class="s">${aviso1}</p>` : ''}${bl.length && f !== 3 && f < 6 ? `<div>${btn('guiar', '', !S.extra && S.guia && S.guia.k === hj && S.guia.m === t.m && S.guia.i < passos().length ? 'Continuar o estudo guiado' : 'Começar o estudo guiado')}</div>` : ''}</div>
+    <div class="c g"><h2>Quanto tempo você tem hoje?</h2><div class="row">${TEMPOS.map(([v, l]) => btn('tempo', String(v), l, 'chip', `aria-pressed="${t.m === v}"`)).join('')}</div>${aviso1 ? `<p class="s">${aviso1}</p>` : ''}${bl.length && f !== 3 && f < 6 ? `<div>${btn('guiar', '', !S.extra && S.guia && S.guia.k === hj && S.guia.m === t.m && S.guia.i < passos().length ? (cronoHoje() && S.crono.fim ? 'Ver o resumo de hoje' : 'Continuar o estudo guiado') : 'Começar o estudo guiado')}</div>` : ''}</div>
     ${cadVenc().length ? `<div class="c g avi"><h2>Revisão espaçada: ${pl(cadVenc().length, 'assunto', 'assuntos')} hoje</h2><div class="row">${cadVenc().map(i => btn('lemb', i, h(BY[i].t), 'chip')).join('')}</div></div>` : ''}
     ${prazos.length ? `<div class="c g avi"><h2>Prazo aberto hoje</h2>${prazos.map(e => `<p><b>${quando(e)}</b> ${e[2]}</p>`).join('')}</div>` : ''}
-    ${f === 3 || f === 6 ? '<div class="c g avi"><h2>Dia de prova</h2><p>Sem estudo pesado. Leve documento original e caneta. Boa prova!</p></div>' : f === 7 ? '<div class="c"><p>As duas provas já passaram.</p></div>' : bl.map((b, i) => `<section class="c g"><div class="row bt nw"><h2>${i + 1}. ${b.t}</h2><span class="tag">${b.min} min</span></div><p>${b.d}</p>${b.ids ? `<div>${b.ids.map(tarefa).join('')}</div>` : ''}${b.b ? `<div class="row">${b.b}</div>` : ''}</section>`).join('')}
+    ${f === 3 || f === 6 ? '<div class="c g avi"><h2>Dia de prova</h2><p>Sem estudo pesado. Leve documento original e caneta. Boa prova!</p></div>' : f === 7 ? `<div class="c"><p>${S.foco === 'I' ? 'A prova do IBGE já passou.' : S.foco === 'C' ? 'A prova da Câmara já passou.' : 'As duas provas já passaram.'}</p></div>` : bl.map((b, i) => `<section class="c g"><div class="row bt nw"><h2>${i + 1}. ${b.t}</h2><span class="tag">${b.min} min</span></div><p>${b.d}</p>${b.ids ? `<div>${b.ids.map(tarefa).join('')}</div>` : ''}${b.b ? `<div class="row">${b.b}</div>` : ''}</section>`).join('')}
     ${f === 3 || f >= 6 ? '' : cartaoDeNovo(p)}
     <div class="c g"><h2>Cronograma até as provas</h2>${FASES.map(([n, q, nome, como]) => `<div style="${f > n && !(f === 3 && n === 4) ? 'opacity:.55' : ''}"><h3>${q}: ${nome}${f === n ? ' <span class="tag">agora</span>' : ''}</h3><p class="s">${como}</p></div>`).join('')}<p class="s"><b>31/01</b> prova do IBGE. <b>07/03</b> prova da Câmara.</p><div>${btn('ir', 'plano', 'Ver dia por dia', 'out')}</div></div></div>`
   },
@@ -657,7 +680,7 @@ const TELAS = {
     const rot = S.extra ? 'Estudar o plano de hoje' : c && c.fim ? 'Ver o resumo de hoje' : c ? 'Continuar o estudo' : `Estudar agora · ${TEMPOS.find(y => y[0] === t.m)[1]}`;
     const semBk = Object.keys(S.q).length >= 20 && (!S.bk || dif(S.bk, dia()) >= 7);
     return `<div class="g g16 estreita">${veio ? `<div class="c avi">Trouxe do app anterior ${pl(veio, 'resposta', 'respostas')}. Seus erros já estão na Revisão.</div>` : ''}${guardou ? '' : '<div class="c avi">Este navegador não está guardando o progresso. Salve um backup em Ajustes antes de sair.</div>'}${pend()}${cartaoChegou()}
-    <section class="hero">${provasFoco().map(k => { const p = PROVAS[k], d = dif(dia(), p.data); return `<div class="g"><h2>${k === 'I' ? 'IBGE' : 'Câmara'}</h2><div class="dias"><b>${d > 0 ? d : d === 0 ? 'Hoje' : 'Fim'}</b><span>${d > 0 ? 'dias até<br>' + br(p.data) : d === 0 ? 'é a prova' : 'prova feita'}</span></div></div>` }).join('')}</section>
+    <section class="hero">${provasFoco().map(k => { const p = PROVAS[k], d = dif(dia(), p.data); return `<div class="g"><h2>${k === 'I' ? 'IBGE' : 'Câmara'}</h2><div class="dias"><b>${d > 0 ? d : d === 0 ? 'Hoje' : 'Fim'}</b><span>${d > 0 ? (d === 1 ? 'dia até<br>' : 'dias até<br>') + br(p.data) : d === 0 ? 'é a prova' : 'prova feita'}</span></div></div>` }).join('')}</section>
     ${tem ? `<div class="g" style="gap:8px">${btn('guiar', '', rot, 'btn grande')}<div class="row" style="justify-content:center">${btn('ir', 'hoje', 'Ver o roteiro ou mudar o tempo', 'lk')}</div></div>` : `<div>${btn('ir', 'hoje', 'Ver o dia', 'btn grande')}</div>`}
     <p class="s" style="text-align:center">${feitoHoje ? `Hoje: ${hms(feitoHoje)} estudados. ` : ''}${x[0] ? `${pl(x[0], 'questão', 'questões')}, ${pct(x[1], x[0])}% de acerto. ` : ''}${sq > 1 ? `${sq} dias seguidos.` : ''}</p>
     ${v || cv ? `<div class="row">${v ? btn('ir', 'revisao', `Revisar ${pl(v, 'erro', 'erros')}`, 'out') : ''}${cv ? btn('ir', 'hoje', `${pl(cv, 'assunto', 'assuntos')} para lembrar`, 'out') : ''}</div>` : ''}
@@ -728,7 +751,7 @@ const TELAS = {
     const r = sala[0]; if (!r) return TELAS.desempenho(); const n = r.ids.length, ok = r.a.filter(x => x === 0).length, p = pct(ok, n), sim = r.m === 'simulado', er = {}; r.ids.forEach((q, i) => { if (r.a[i] !== 0) er[tid(q)] = (er[tid(q)] || 0) + 1 }); const min = Math.max(1, Math.round(r.seg / 60));
     return `<div class="g g28"><section class="hero"><div class="g"><h1>${sim ? 'Resultado do simulado' : 'Resultado do treino'}</h1><div class="nota">${sim ? num(ok / n * 100) : ok + '/' + n}</div><p>${sim ? `${ok} acertos em ${n}. ${new Set(r.ids.map(altsDe)).size > 1 ? 'Prova com questões das duas bancas. Busque 80% ou mais.' : altsDe(r.ids[0]) === 5 ? (p >= 30 ? 'IBGE: acima do mínimo de 30%. Para se classificar, busque 80% ou mais.' : 'IBGE: abaixo do mínimo de 30%.') : (p >= 50 ? 'Câmara: acima do mínimo de 50%. Com 3 vagas, busque 80% ou mais.' : 'Câmara: abaixo do mínimo de 50%.')}` : `${p}% de acerto`}</p></div><div class="g g16">${AREAS.map(a => { const l = r.ids.map((q, i) => [q, r.a[i]]).filter(x => area(BY[tid(x[0])]) === a); if (!l.length) return ''; const k = l.filter(x => x[1] === 0).length; return `<div class="g" style="gap:6px"><div class="row bt"><b>${a}</b><span>${k} de ${l.length}</span></div><div class="bar" style="background:var(--hero2)"><i style="width:${pct(k, l.length)}%;background:#FFD9BF"></i></div></div>` }).join('')}<p class="s">Tempo: ${pl(min, 'minuto', 'minutos')}, ${r.seg / n < 60 ? 'menos de 1' : 'cerca de ' + num(r.seg / 60 / n)} min por questão.</p></div></section>
     <section class="g">${Object.keys(er).length ? `<h2>O que estudar agora</h2><div class="lista dupla">${Object.entries(er).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([t, k]) => `<button class="top ${area(BY[t])}" data-a="ir" data-v="aula-${t}"><span class="cresce"><span class="b">${h(BY[t].t)}</span><br><span class="s">${pl(k, 'erro ou em branco', 'erros ou em branco')}</span></span>${tagM(BY[t])}</button>`).join('')}</div>` : '<h2>Você acertou todas</h2>'}<div class="row">${Object.keys(er).length ? btn('refaz', '', 'Refazer o que errei') : ''}${btn('ir', sim ? 'simulado' : 'questoes', sim ? 'Outro simulado' : 'Outro treino', 'out')}</div></section>
-    <section class="g g16"><h2>Correção comentada</h2>${r.ids.map((q, i) => `<details class="c"><summary>${i + 1}. ${r.a[i] === 0 ? 'Acertou' : r.a[i] === null ? 'Em branco' : 'Errou'}: ${h(BY[tid(q)].t)}</summary>${questao(q, 'corr', r, i)}</details>`).join('')}</section></div>`
+    <section class="g g16"><h2>Correção comentada</h2>${r.ids.map((q, i) => `<details class="c" data-d="r${i}"><summary>${i + 1}. ${r.a[i] === 0 ? 'Acertou' : r.a[i] === null ? 'Em branco' : 'Errou'}: ${h(BY[tid(q)].t)}</summary>${questao(q, 'corr', r, i)}</details>`).join('')}</section></div>`
   },
   revisao() {
     const v = vencidas(), e = erros(), fut = Object.keys(S.rev).length - v.length;
@@ -850,7 +873,7 @@ const AC = {
   resp: v => { const [q, o] = v.split('|'), u = UI[q]; if (u.sel == null) return; if (o === 'run') { if (S.run.a[S.run.i] !== null) return; S.run.a[S.run.i] = u.sel } else { u.resp = u.sel; u.f = F.st } u.aba = 'com'; registra(q, u.sel === 0); salva(); mostra() },
   denovo: q => { delete UI[q]; mostra() },
   aba: v => { const [q, a] = v.split('|'); UI[q].aba = a; mostra() },
-  fav: q => { if (S.fav[q]) delete S.fav[q]; else S.fav[q] = 1; salva(); mostra() },
+  fav: q => { toca('f:' + q); if (S.fav[q]) delete S.fav[q]; else S.fav[q] = 1; salva(); mostra() },
   pula: v => { if (!S.run.ids[+v]) return; S.run.i = +v; conf = ''; salva(); mostra(); const e = document.querySelector('.q'); if (e && e.getBoundingClientRect().top < 0 || innerWidth < 960) scrollTo(0, 0) },
   marca: v => { if (S.run.mk[v]) delete S.run.mk[v]; else S.run.mk[v] = 1; salva(); mostra() },
   entrega: () => { const f = S.run.a.includes(null); if ((S.run.m === 'simulado' || f) && conf !== 'entrega') { conf = 'entrega'; mostra(); return aviso(f ? 'Há questões sem resposta. Toque de novo para confirmar.' : 'Toque de novo para entregar.') } $('msg').classList.remove('on'); entrega() },
@@ -876,17 +899,17 @@ const AC = {
   filtra: t => { F = { a: area(BY[t]), t, st: 'todas', b: '', pg: 0, o: 'edital' }; vai('questoes') },
   limpa: () => { F = { a: '', t: '', st: 'todas', b: '', pg: 0, o: 'edital' }; mostra() },
   pg: v => { F.pg = +v; mostra(1) },
-  lido: t => { if (S.lido[t]) { delete S.lido[t]; if (S.sc[t] && !EST[t].dom) { delete S.cad[t]; S.sc[t] = 0 } } else { S.lido[t] = 1; logar(t) } salva(); mostra(); aviso(S.lido[t] ? 'Aula marcada como lida.' : 'Marca retirada.') },
+  lido: t => { toca('l:' + t); if (S.lido[t]) { delete S.lido[t]; if (S.sc[t] && !EST[t].dom) { delete S.cad[t]; S.sc[t] = 0 } } else { S.lido[t] = 1; logar(t) } salva(); mostra(); aviso(S.lido[t] ? 'Aula marcada como lida.' : 'Marca retirada.') },
   ruido: () => trocaRuido(),
-  modo: v => { S.modo = v; S.tempo = S.tempo ? { m: S.tempo.m } : null; S.plano = null; S.guia = null; salva(); mostra() },
+  modo: v => { S.modo = v; S.tempo = S.tempo ? { m: S.tempo.m } : null; S.plano = null; S.guia = null; if (cronoHoje() && !S.crono.fim && !extraHoje()) congela(); salva(); mostra() },
   tempo: v => { S.tempo = { m: +v }; S.plano = null; salva(); mostra() },
-  hojeq: n => { const f = fase(dia()), p = PROVAS[f >= 4 ? 'C' : 'I'], t = sessao(); const l = FIXAS.filter(q => { const x = BY[tid(q)]; return altsDe(q) === p.alt && (S.modo !== 'dia' || !t.ar || t.reta || area(x) === t.ar) && (t.reta || visto(x.id) || t.ids.includes(x.id)) }); comeca(sorteia(l.length >= +n || (S.modo === 'dia' && l.length) ? l : FIXAS.filter(q => altsDe(q) === p.alt), Math.min(+n, l.length || +n)), 'treino') },
-  pausa: () => { const c = cronoHoje(); if (!c) return; if (c.ini) { c.acc = decorrido(); c.ini = 0 } else c.ini = Date.now(); salva(); mostra() },
-  encerra: () => { encerra(); mostra(1) },
-  retoma: () => { const c = cronoHoje(); c.fim = 0; c.ini = Date.now(); vaiPasso(Math.min(c.feitos, passos().length - 1)); mostra(1) },
+  hojeq: n => { const f = fase(dia()), p = PROVAS[f >= 4 ? 'C' : 'I'], t = sessao(); const l = FIXAS.filter(q => { const x = BY[tid(q)]; return altsDe(q) === p.alt && (S.modo !== 'dia' || !t.ar || t.reta || area(x) === t.ar) && (t.reta || visto(x.id) || t.ids.includes(x.id)) }); comeca(sorteia(l.length >= +n || (S.modo === 'dia' && l.length) ? l : FIXAS.filter(q => altsDe(q) === p.alt), +n), 'treino') },
+  pausa: () => { const c = cronoHoje(); if (!c) { encerra(); aviso('O dia virou. O tempo estudado foi salvo.'); return vai('inicio') } if (c.ini) { c.acc = decorrido(); c.ini = 0; if (S.guia) S.guia.resta = S.guia.fim - Date.now() } else { c.ini = Date.now(); if (S.guia && S.guia.resta != null) { S.guia.fim = Date.now() + S.guia.resta; delete S.guia.resta } } salva(); mostra() },
+  encerra: () => { encerra(); if (!cronoHoje()) { aviso('O dia virou. O tempo estudado foi salvo.'); return vai('inicio') } mostra(1) },
+  retoma: () => { const c = cronoHoje(); if (!c) return vai('inicio'); c.fim = 0; c.ini = Date.now(); vaiPasso(Math.min(c.feitos, passos().length - 1)); mostra(1) },
   extra: () => { const c = cronoHoje(); if (!extraHoje() || !c || c.fim) return vai('hoje'); if (!c.ini) c.ini = Date.now(); vaiPasso(S.guia ? S.guia.i : 0); vai('guia') },
-  guiar: () => { saiExtra(); const m = sessao().m; if (!cronoHoje() || S.crono.m !== m) { if (cronoHoje()) encerra(); S.crono = { k: dia(), m, acc: 0, ini: Date.now(), marca: 0, p: {}, feitos: 0, fim: 0, q0: (S.d[dia()] || [0, 0]).slice(0, 2) }; S.guia = null } else if (!S.crono.fim && !S.crono.ini) S.crono.ini = Date.now(); salva(); if (!S.guia || S.guia.k !== dia() || S.guia.m !== sessao().m || S.guia.i >= passos().length) vaiPasso(0); else vaiPasso(S.guia.i); vai('guia') },
-  passo: v => { if (!S.guia || S.guia.k !== dia()) { aviso('O dia virou. Abra o estudo de novo.'); return vai('inicio') } const x = passos()[S.guia.i]; if (+v > S.guia.i && x && x.tipo === 'copiar') { agendar(x.id) } const c = cronoHoje(); if (c && !c.fim) { marcaPasso(); if (+v > S.guia.i) c.feitos = Math.max(c.feitos, +v) } const fim = +v >= passos().length; vaiPasso(+v); if (fim) encerra(); mostra(1) },
+  guiar: () => { saiExtra(); const m = sessao().m; if (!cronoHoje() || S.crono.m !== m) { encerra(); S.crono = { k: dia(), m, acc: 0, ini: Date.now(), marca: 0, p: {}, feitos: 0, fim: 0, q0: (S.d[dia()] || [0, 0]).slice(0, 2) }; S.guia = null; congela() } else if (!S.crono.fim && !S.crono.ini) S.crono.ini = Date.now(); salva(); if (!S.guia || S.guia.k !== dia() || S.guia.m !== sessao().m || S.guia.i >= passos().length) vaiPasso(0); else vaiPasso(S.guia.i); vai('guia') },
+  passo: v => { if (!S.guia || S.guia.k !== dia()) { if (S.crono && S.crono.k !== dia()) { encerra(); aviso('O dia virou. Abra o estudo de novo.') } return vai(S.crono && S.crono.k !== dia() ? 'inicio' : 'hoje') } const x = passos()[S.guia.i]; if (+v > S.guia.i && x && x.tipo === 'copiar') { agendar(x.id) } const c = cronoHoje(); if (c && !c.fim) { marcaPasso(); if (+v > S.guia.i) c.feitos = Math.max(c.feitos, +v) } const fim = +v >= passos().length; vaiPasso(+v); if (fim) encerra(); mostra(1) },
   cadA: a => { cadA = a; mostra() }, conc: v => { conc = v; mostra() },
   cop: t => { agendar(t); salva(); CE = { id: t, et: 'lembrar', i: 0, r: [], ver: false }; mostra(1) },
   lemb: t => { CE = { id: t, et: 'lembrar', i: 0, r: [], ver: false }; vai('caderno', t) },
@@ -900,7 +923,7 @@ const AC = {
   tema: v => { S.tema = v; salva(); mostra() }, fonte: v => { S.fonte = +v; salva(); mostra() },
   copia: async () => { const c = JSON.stringify(S); $('bk').value = c; try { await navigator.clipboard.writeText(c); aviso('Código copiado.') } catch (e) { $('bk').select(); aviso('Código pronto. Copie o texto selecionado.') } },
   ritmo: v => { S.ritmo = v; if (V === 'guia' && S.guia) { const x = passos()[S.guia.i]; if (x) S.guia.fim = Date.now() + x.min * 6e4 } salva(); mostra() },
-  mais2: () => { S.guia.fim = Math.max(S.guia.fim, Date.now()) + 12e4; salva(); relGuia() },
+  mais2: () => { if (S.crono && !S.crono.ini && S.guia.resta != null) S.guia.resta = Math.max(S.guia.resta, 0) + 12e4; else S.guia.fim = Math.max(S.guia.fim, Date.now()) + 12e4; salva(); relGuia() },
   foco: v => { S.foco = v; S.tempo = S.tempo ? { m: S.tempo.m } : null; S.plano = null; salva(); mostra() },
   padrao: v => { S.min = +v; salva(); mostra() },
   pronto: () => { S.ini = 1; S.tempo = { m: S.min || 60 }; S.plano = null; salva(); mostra(1) },
@@ -908,7 +931,7 @@ const AC = {
     const antes = S.bk; S.bk = dia(); const nome = `backup-concursos-${dia()}.txt`, f = new File([JSON.stringify(S)], nome, { type: 'text/plain' });
     try { if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f] }); else { const u = URL.createObjectURL(f), a = document.createElement('a'); a.href = u; a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1e3) } salva(); mostra(); aviso('Backup criado. Guarde no Drive.') }
     catch (e) { S.bk = antes; aviso('O backup não foi salvo.') } },
-  cola: () => { try { const s = JSON.parse($('bk').value); if (!s || typeof s.q !== 'object' || !s.q) throw 0; S = s.rev ? limpa(s) : antigo(s); UI = {}; salva(); mostra(); aviso(`Progresso carregado: ${pl(Object.keys(S.q).length, 'resposta', 'respostas')}.`) } catch (e) { aviso('Esse código não é válido. Seu progresso atual foi mantido.') } },
+  cola: () => { try { const s = JSON.parse($('bk').value); if (!s || typeof s.q !== 'object' || !s.q) throw 0; S = s.rev ? limpa(s) : antigo(s); S.zt = Date.now(); UI = {}; salva(); mostra(); aviso(`Progresso carregado: ${pl(Object.keys(S.q).length, 'resposta', 'respostas')}.`) } catch (e) { aviso('Esse código não é válido. Seu progresso atual foi mantido.') } },
   zera: () => { if (conf !== 'zera') { conf = 'zera'; return mostra() } conf = ''; const { tema, fonte } = S; S = Object.assign(NOVO(), { tema, fonte, zt: Date.now(), ini: 1 }); UI = {}; sala = []; salva(); mostra(); aviso('Progresso apagado.') },
   agenda: () => { const u = URL.createObjectURL(new Blob([agenda()], { type: 'text/calendar' })), a = document.createElement('a'); a.href = u; a.download = 'datas-concursos.ics'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1e3) }
 };
@@ -972,14 +995,15 @@ function idsRever(v) {
 function iniciaExtra(d, ids) {
   if (!ids.length) return aviso('Nada estudado para repetir.');
   saiExtra();
+  if (!cronoHoje()) encerra();
   const c = cronoHoje();
   if (c) { marcaPasso(); c.acc = decorrido(); c.ini = 0; S.est[c.k] = (S.est[c.k] || 0) + Math.round((c.acc - (c.somado || 0)) / 1000); c.somado = c.acc; S.guarda = { crono: c, guia: S.guia } }
   S.extra = { k: dia(), d, ids }; S.crono = { k: dia(), m: sessao().m, plan: ids.reduce((s, i) => s + custo(i), 0), acc: 0, ini: Date.now(), marca: 0, p: {}, feitos: 0, fim: 0, q0: (S.d[dia()] || [0, 0]).slice(0, 2) };
-  S.guia = null; vaiPasso(0); if (V === 'guia') mostra(1); else vai('guia')
+  S.guia = null; congela(); vaiPasso(0); if (V === 'guia') mostra(1); else vai('guia')
 }
 function saiExtra() {
   if (!S.extra) return;
-  const hoje = extraHoje(), g = S.guarda; if (hoje) encerra();
+  const hoje = extraHoje(), g = S.guarda; if (S.crono && (hoje || S.crono.k === S.extra.k)) encerra();
   S.extra = null; S.guarda = null;
   if (hoje) { const ok = g && g.crono && g.crono.k === dia(); S.crono = ok ? g.crono : null; S.guia = ok ? g.guia : null; salva() }
 }
@@ -999,15 +1023,15 @@ const cartaoRuido = () => `<div class="c g"><h2>Ruído marrom</h2><p>Som de fund
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; if (!['entrega', 'larga', 'zera'].includes(b.dataset.a)) conf = ''; AC[b.dataset.a](b.dataset.v) });
 document.addEventListener('change', e => { const i = e.target.id;
   if (i === 'hora') { S.hora = e.target.value; salva(); return }
-  if (i === 'arq') { const f = e.target.files[0]; if (f) f.text().then(tx => { try { const s = JSON.parse(tx); if (!s || typeof s.q !== 'object' || !s.q) throw 0; S = s.rev ? limpa(s) : antigo(s); UI = {}; salva(); mostra(); aviso('Backup restaurado.') } catch (er) { aviso('Arquivo inválido. Seu progresso foi mantido.') } }); return } if (i === 'fa') { F.a = e.target.value; F.t = '' } else if (i === 'ft') F.t = e.target.value; else if (i === 'fs') F.st = e.target.value; else if (i === 'fo') { F.o = e.target.value; mistFiltro = Date.now() } else return; F.pg = 0; mostra(); const x = $(i); if (x) x.focus() });
+  if (i === 'arq') { const f = e.target.files[0]; if (f) f.text().then(tx => { try { const s = JSON.parse(tx); if (!s || typeof s.q !== 'object' || !s.q) throw 0; S = s.rev ? limpa(s) : antigo(s); S.zt = Date.now(); UI = {}; salva(); mostra(); aviso('Backup restaurado.') } catch (er) { aviso('Arquivo inválido. Seu progresso foi mantido.') } }); return } if (i === 'fa') { F.a = e.target.value; F.t = '' } else if (i === 'ft') F.t = e.target.value; else if (i === 'fs') F.st = e.target.value; else if (i === 'fo') { F.o = e.target.value; mistFiltro = Date.now() } else return; F.pg = 0; mostra(); const x = $(i); if (x) x.focus() });
 let esp; document.addEventListener('input', e => { const x = e.target;
   if (x.id === 'busca') { const q = norm(x.value.trim()); document.querySelectorAll('.top[data-s]').forEach(c => c.hidden = !c.dataset.s.includes(q)); document.querySelectorAll('.top[data-s]').forEach(c => c.style.display = c.hidden ? 'none' : ''); document.querySelectorAll('.grp').forEach(g => g.style.display = q ? 'none' : '') }
   else if (x.id === 'fb') { F.b = x.value; F.pg = 0; clearTimeout(esp); esp = setTimeout(() => { if (V !== 'questoes') return; mostra(); const n = $('fb'); if (n) { n.focus(); n.setSelectionRange(F.b.length, F.b.length) } }, 350) }
-  else if (x.classList.contains('nt')) { const v = x.value.trim(); if (v) S.nota[x.dataset.q] = x.value; else delete S.nota[x.dataset.q]; salva() } });
+  else if (x.classList.contains('nt')) { const v = x.value.trim(); toca('n:' + x.dataset.q); if (v) S.nota[x.dataset.q] = x.value; else delete S.nota[x.dataset.q]; salva() } });
 document.addEventListener('keydown', e => { if (V !== 'treino' || !S.run || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; const r = S.run, q = r.ids[r.i], p = 'abcde'.indexOf(e.key.toLowerCase()), sim = r.m === 'simulado';
   if (p >= 0 && p < altsDe(q) && e.key.length === 1 && (sim || r.a[r.i] === null)) AC.sel(`${q}|${ordem(q, r.sal)[p]}|run`);
   else if (e.key === 'ArrowRight') AC.pula(r.i + 1); else if (e.key === 'ArrowLeft') AC.pula(r.i - 1);
-  else if (e.key === 'Enter' && !(e.target.dataset && e.target.dataset.a && !['sel', 'resp', 'pula'].includes(e.target.dataset.a))) { e.preventDefault(); if (!sim && r.a[r.i] === null) AC.resp(q + '|run'); else if (r.i < r.ids.length - 1) AC.pula(r.i + 1); else if (!sim) AC.entrega() } });
+  else if (e.key === 'Enter' && !e.target.closest('summary,a') && !(e.target.dataset && e.target.dataset.a && !['resp', 'pula'].includes(e.target.dataset.a) && !(e.target.dataset.a === 'sel' && e.target.getAttribute('aria-checked') === 'true'))) { e.preventDefault(); if (!sim && r.a[r.i] === null) AC.resp(q + '|run'); else if (r.i < r.ids.length - 1) AC.pula(r.i + 1); else if (!sim) AC.entrega() } });
 addEventListener('hashchange', () => { if (CE.et !== 'lembrar' || CE.i || location.hash !== '#caderno-' + CE.id) CE = {}; rota() }); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => { if (!S.tema) mostra() });
 if (S.run && S.run.fim && Date.now() >= S.run.fim) entrega();
 if (veio) salva();
@@ -1025,7 +1049,7 @@ const PASSOS = [['insC', 'Fazer a inscrição da Câmara', '2026-12-28', '2027-0
 function cardInicio() {
   const m = minHoje(), meta = metaMin(), sem = [...Array(7)].map((_, i) => { const k = dia(i - 6); return { k, m: Math.round((S.est[k] || 0) / 60) } }), mx = Math.max(meta, ...sem.map(x => x.m));
   const ps = PASSOS.filter(p => dia() >= p[2] && dia() <= p[3] && !(marcados()[p[0]] || {}).v && !(S.foco === 'I' && p[0].endsWith('C')) && !(S.foco === 'C' && p[0].endsWith('I')));
-  return `${ps.length ? `<div class="c g avi"><h2>Próximos passos</h2>${ps.map(([id, t, , ate, url]) => `<div class="g" style="gap:6px"><p><b>${t}</b><br><span class="s">${ate === dia() ? 'Último dia hoje' : `Até ${br(ate)}, faltam ${dif(dia(), ate)} dias`}</span></p><div class="row">${url ? `<a class="btn" href="${url}" target="_blank" rel="noopener">Abrir o site</a>` : ''}${btn('feitoPasso', id, 'Já fiz', 'out')}</div></div>`).join('')}</div>` : ''}
+  return `${ps.length ? `<div class="c g avi"><h2>Próximos passos</h2>${ps.map(([id, t, , ate, url]) => `<div class="g" style="gap:6px"><p><b>${t}</b><br><span class="s">${ate === dia() ? 'Último dia hoje' : `Até ${br(ate)}, ${dif(dia(), ate) === 1 ? 'falta 1 dia' : `faltam ${dif(dia(), ate)} dias`}`}</span></p><div class="row">${url ? `<a class="btn" href="${url}" target="_blank" rel="noopener">Abrir o site</a>` : ''}${btn('feitoPasso', id, 'Já fiz', 'out')}</div></div>`).join('')}</div>` : ''}
     <div class="c g"><div class="row bt"><h2>Meta de hoje</h2><span class="b">${m} de ${meta} min</span></div>${bar(Math.min(m, meta), meta)}
     <div class="row nw" style="align-items:end;height:86px;gap:6px" role="img" aria-label="Minutos estudados nos últimos 7 dias">${sem.map(x => `<div class="cresce" style="text-align:center"><div style="height:${Math.max(3, x.m / mx * 56)}px;background:var(--o);opacity:${x.m >= meta ? 1 : .45};border-radius:5px 5px 0 0"></div><span class="s" style="font-size:12px">${'DSTQQSS'[new Date(x.k + 'T12:00').getDay()]}</span></div>`).join('')}</div>
     <div class="row">${btn('ir', 'busca', 'Buscar assunto', 'out')}${btn('ir', 'meus', meusHoje().length ? `Meus cartões (${meusHoje().length})` : 'Meus cartões', 'out')}${btn('ir', 'ajuda', 'Ajuda', 'out')}</div>${botaoInstalar()}</div>`;
@@ -1062,7 +1086,7 @@ Object.assign(AC, {
   refazPassos: () => { for (const id in marcados()) marcados()[id] = { v: 0, t: Date.now() }; salva(); mostra(); aviso('Passos reabertos.') },
   meta: v => { S.meta = +v; salva(); mostra() },
   ics: v => { const [k, ...n] = v.split('|'); baixaIcs(`revisao-${k}.ics`, [evento(k, '18:00', 'Revisar para o concurso', 'Lembre de cabeça, sem olhar, e depois confira no app:\n' + n.join('\n'))]) },
-  lembrete: () => { const ate = S.foco === 'I' ? PROVAS.I.data : PROVAS.C.data, hora = S.hora || '19:00', ini = dia(1); baixaIcs('lembrete-estudo.ics', [evento(ini, hora, 'Hora de estudar para o concurso', 'Abra o app Aprova e toque em Estudar agora.', `RRULE:FREQ=DAILY;UNTIL=${ate.replace(/-/g, '')}T235959`)]) },
+  lembrete: () => { const ate = S.foco === 'I' ? PROVAS.I.data : PROVAS.C.data, hora = S.hora || '19:00', ini = dia(1); if (ini > ate) return aviso('A prova já passou, então não há lembrete para criar.'); baixaIcs('lembrete-estudo.ics', [evento(ini, hora, 'Hora de estudar para o concurso', 'Abra o app Aprova e toque em Estudar agora.', `RRULE:FREQ=DAILY;UNTIL=${ate.replace(/-/g, '')}T235959`)]) },
   instalar: async () => { if (!convite) return; convite.prompt(); await convite.userChoice; convite = null; mostra() },
   ouvir: id => { if (falando === id) { calaBoca(); mostra(); return } calaBoca(); falando = id; const t = BY[id], u = new SpeechSynthesisUtterance([t.t, ...t.aula, 'Exemplo.', t.ex].join('. ').replace(/•/g, '')); u.lang = 'pt-BR'; u.rate = 1; u.onend = () => { if (falando === id) { falando = ''; if (V === 'aula') mostra() } }; speechSynthesis.speak(u); mostra() },
   msalva: () => { const f = $('mf').value.trim(), b = $('mb').value.trim(); if (!f || !b) { aviso('Escreva a pergunta e a resposta.'); return } const id = UI.ed && meus()[UI.ed] ? UI.ed : 'm' + Date.now().toString(36), a = meus()[id] || { n: 0, d: '' }; meus()[id] = { f, b, n: a.n, d: a.d, x: 0, t: Date.now() }; UI.ed = ''; salva(); mostra(); aviso('Cartão salvo.') },
@@ -1080,12 +1104,12 @@ const FBV = '13.5.1', SKEY = 'concursos-sync', SEMNUVEM = /claude|anthropic/.tes
 let N = { estado: SEMNUVEM ? 'fora' : 'carregando', user: null, msg: '' }, M = { uid: '', t: 0, sujo: false }, rev_ = 0, tmr = null, filaN = Promise.resolve(), ligando = false;
 try { M = Object.assign(M, JSON.parse(localStorage.getItem(SKEY))) } catch (e) { }
 const salvaM = () => { try { localStorage.setItem(SKEY, JSON.stringify(M)) } catch (e) { } };
-const CHAVES = ['q', 'rev', 'fav', 'nota', 'lido', 'fc', 'cad', 'sc', 'feito', 'd', 'est', 'hist', 'zt', 'ini', 'foco', 'modo', 'ult', 'adi', 'log', 'ritmo', 'min', 'bk', 'meta', 'hora', 'meus', 'passos'];
+const CHAVES = ['ss', 'q', 'rev', 'fav', 'nota', 'lido', 'fc', 'cad', 'sc', 'feito', 'd', 'est', 'hist', 'zt', 'ini', 'foco', 'modo', 'ult', 'adi', 'log', 'mt', 'ritmo', 'min', 'bk', 'meta', 'hora', 'meus', 'passos'];
 const marca = s => JSON.stringify(CHAVES.map(k => s[k]));
 let ultima = marca(S);
 window.aoSalvar = () => { const m = marca(S); if (m === ultima) return; ultima = m; rev_++; if (!M.sujo) { M.sujo = true; salvaM() } agendaNuvem(4000) };
 function agendaNuvem(ms) { if (!N.user) return; clearTimeout(tmr); tmr = setTimeout(sincronizar, ms) }
-const temDados = s => !!(Object.keys(s.q).length || Object.keys(s.cad).length || Object.keys(s.lido).length || Object.keys(s.est || {}).length || s.hist.length || Object.keys(s.meus || {}).length);
+const temDados = s => !!(Object.keys(s.q).length || Object.keys(s.cad).length || Object.keys(s.lido).length || Object.keys(s.est || {}).length || s.hist.length || Object.keys(s.meus || {}).length || Object.keys(s.fav || {}).length || Object.keys(s.nota || {}).length);
 /* junta dois aparelhos sem perder registros; "a" vence quando os dois mudaram a mesma coisa */
 function juntar(a, b) {
   if ((a.zt || 0) !== (b.zt || 0)) return (a.zt || 0) > (b.zt || 0) ? a : b;
@@ -1100,6 +1124,12 @@ function juntar(a, b) {
   r.meta = a.meta || b.meta; r.hora = a.hora || b.hora; r.foco = a.foco || b.foco; r.modo = a.modo || b.modo;
   r.log = { ...b.log }; for (const k in a.log) r.log[k] = [...new Set([...(r.log[k] || []), ...a.log[k]])];
   r.adi = { ...b.adi }; for (const k in a.adi) { const x = a.adi[k], y = r.adi[k]; r.adi[k] = y ? { ids: [...new Set([...y.ids, ...x.ids])], em: x.em > y.em ? x.em : y.em, r: x.em === y.em ? Math.max(x.r, y.r) : x.em > y.em ? x.r : y.r } : x } r.ult = [a.ult, b.ult].filter(Boolean).sort((x, y) => y.k.localeCompare(x.k))[0]; r.ini = a.ini || b.ini; r.run = a.run || b.run;
+  r.mt = { ...b.mt };
+  for (const key of Object.keys({ ...a.mt, ...b.mt })) {
+    const w = ((a.mt || {})[key] || 0) >= ((b.mt || {})[key] || 0) ? a : b, id = key.slice(2);
+    for (const f of { q: ['q', 'rev'], f: ['fav'], n: ['nota'], l: ['lido'] }[key[0]]) if (id in w[f]) r[f][id] = w[f][id]; else delete r[f][id];
+    r.mt[key] = w.mt[key];
+  }
   const z = a.crono ? a : b; r.crono = z.crono; r.extra = z.extra; r.guarda = z.guarda;
   return r;
 }
@@ -1112,18 +1142,26 @@ async function passo() {
       const d = await tx.get(ref), nuv = d.exists ? JSON.parse(d.data().s) : null;
       const meu = M.uid === u.uid, outro = !!M.uid && !meu;
       const local = outro ? NOVO() : limpa(JSON.parse(JSON.stringify(S)));
-      let novo = null, enviar = false, t = nuv ? nuv.t : 0;
+      let novo = null, enviar = false, cn = null, t = nuv ? nuv.t : 0;
       if (!nuv) { novo = outro ? local : null; enviar = true }
       else if (!meu || nuv.t !== M.t) {
-        const c = limpa(nuv.S), mesclar = meu ? M.sujo : !outro && temDados(local);
-        if (mesclar) { novo = limpa(meu ? juntar(local, c) : juntar(c, local)); enviar = true } else novo = Object.assign(c, { tema: local.tema, fonte: local.fonte })
+        const c = limpa(nuv.S); cn = limpa(nuv.S); const mesclar = meu ? M.sujo : !outro && temDados(local);
+        if (mesclar) { if (!meu) local.zt = c.zt; novo = limpa(meu ? juntar(local, c) : juntar(c, local)); enviar = true } else novo = Object.assign(c, { tema: local.tema, fonte: local.fonte })
       } else enviar = M.sujo;
+      /* simulado e cronômetro: vale o lado que mexeu neles por último */
+      if (novo && !outro) {
+        if (cn && (novo.zt || 0) === (local.zt || 0)) {
+          const d = (local.ss || 0) >= (cn.ss || 0) ? local : cn;
+          novo.run = d.run; novo.crono = d.crono; novo.extra = d.extra; novo.guarda = d.guarda; novo.ss = d.ss;
+        }
+        novo.guia = S.guia; if (S.tempo) novo.tempo = S.tempo;
+      }
       if (enviar) { t = Math.max(Date.now(), t + 1); tx.set(ref, { s: JSON.stringify({ t, S: novo || local }) }) }
       return { novo, t };
     });
     if (N.user !== u) return;
     if (rev_ !== R) { agendaNuvem(1500); return }
-    if (r.novo) { S = r.novo; ultima = marca(S); UI = {}; try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) { } }
+    if (r.novo) { S = r.novo; sessAnt = sessaoJson(); ultima = marca(S); UI = {}; try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) { } }
     M = { uid: u.uid, t: r.t, sujo: false }; salvaM();
     N.msg = 'Salvo na nuvem às ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
     redesenhar(!!r.novo);
